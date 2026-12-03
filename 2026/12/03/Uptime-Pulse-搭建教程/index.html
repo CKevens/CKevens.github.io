@@ -228,6 +228,9 @@
 <p>一句话介绍：用 Cloudflare 免费额度搭一个属于自己的「网站健康看板」，让它会定时检查你的网站是否在线、响应多快，一旦故障就通过 Webhook 或邮件通知你。<strong>不需要服务器、不需要买域名、不需要绑卡，历史数据都存在你自己的账号里。</strong></p>
 </blockquote>
 <p>本文面向完全没有部署经验的新手。文中所有域名、ID、Token、邮箱均为<strong>占位符或已打码</strong>，请替换成你自己的值。</p>
+<blockquote>
+<p>📦 <strong>项目地址（开源仓库）</strong>：<a target="_blank" rel="noopener" href="https://github.com/CKevens/uptime-pulse">https://github.com/CKevens/uptime-pulse</a><br>💾 <strong>源码获取</strong>：本项目未发布打包版本，直接从仓库获取——打开上面的项目地址， Clone 或点 <code>Code → Download ZIP</code> 下载源码即可，核心就是一个 <code>workers.js</code> 文件。</p>
+</blockquote>
 <hr>
 <h2 id="一、先看看做出来是什么样"><a href="#一、先看看做出来是什么样" class="headerlink" title="一、先看看做出来是什么样"></a>一、先看看做出来是什么样</h2><p>部署完成后，打开你的专属网址，会看到这样一块状态面板：</p>
 <img src="/2026/12/03/Uptime-Pulse-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/07-%E7%8A%B6%E6%80%81%E9%A1%B5%E6%95%88%E6%9E%9C.png" class="" title="状态页效果">
@@ -278,7 +281,7 @@
 <td>无</td>
 </tr>
 </tbody></table>
-<p>项目只有一个 Worker 文件 <code>workers.js</code>，代码开源在项目仓库里，部署时直接粘贴即可，<strong>不需要本地环境、不需要装依赖</strong>。</p>
+<p>项目只有一个 Worker 文件 <code>workers.js</code>，代码开源在<a target="_blank" rel="noopener" href="https://github.com/CKevens/uptime-pulse">项目仓库</a>里（打开后 <code>Code → Download ZIP</code> 即可下载源码），部署时直接粘贴即可，<strong>不需要本地环境、不需要装依赖</strong>。</p>
 <blockquote>
 <p>提醒：Cloudflare Workers 的出口节点在海外，默认从海外发起检测。如果要监控只对中国大陆可访问的站点，需要额外配一个「自托管探针」，见第十一节。</p>
 </blockquote>

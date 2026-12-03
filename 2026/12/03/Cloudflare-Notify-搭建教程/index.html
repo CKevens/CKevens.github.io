@@ -228,6 +228,9 @@
 <p>一句话介绍：用 Cloudflare 免费额度搭一个属于自己的「消息中转站」，让脚本、网站监控、路由器、CI 流水线的告警都能汇总到一个网页，并顺手推到企业微信 &#x2F; 钉钉 &#x2F; 飞书。<strong>不需要服务器、不需要买域名、不需要绑银行卡，全程数据都在你自己的账号里。</strong></p>
 </blockquote>
 <p>本文面向完全没有部署经验的新手。每一步都写明「做什么、填什么、怎么判断成功」，照着做即可。文中所有域名、密钥、Webhook 均为<strong>占位符或已打码</strong>，请替换成你自己的值。</p>
+<blockquote>
+<p>📦 <strong>项目地址（开源仓库）</strong>：<a target="_blank" rel="noopener" href="https://github.com/CKevens/cloudflare-notify">https://github.com/CKevens/cloudflare-notify</a><br>⬇️ <strong>下载地址（Releases，始终为最新版）</strong>：<a target="_blank" rel="noopener" href="https://github.com/CKevens/cloudflare-notify/releases/latest">https://github.com/CKevens/cloudflare-notify/releases/latest</a>（含打包好的单文件脚本 <code>cloudflare-notify-v*.zip</code>）</p>
+</blockquote>
 <hr>
 <h2 id="一、先看看做出来是什么样"><a href="#一、先看看做出来是什么样" class="headerlink" title="一、先看看做出来是什么样"></a>一、先看看做出来是什么样</h2><p>部署完成后，你会得到一个专属网址，打开是这样的消息中心：</p>
 <img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/10-%E9%80%9A%E7%9F%A5%E4%B8%AD%E5%BF%83%E4%B8%BB%E7%95%8C%E9%9D%A2.png" class="" title="通知中心主界面">
@@ -651,7 +654,7 @@
 </tr>
 </tbody></table>
 <hr>
-<h2 id="十六、不想用-GitHub？还有两种更简单的部署方式"><a href="#十六、不想用-GitHub？还有两种更简单的部署方式" class="headerlink" title="十六、不想用 GitHub？还有两种更简单的部署方式"></a>十六、不想用 GitHub？还有两种更简单的部署方式</h2><h3 id="方式-A：一键部署脚本（3-分钟，纯新手推荐）"><a href="#方式-A：一键部署脚本（3-分钟，纯新手推荐）" class="headerlink" title="方式 A：一键部署脚本（3 分钟，纯新手推荐）"></a>方式 A：一键部署脚本（3 分钟，纯新手推荐）</h3><p>如果觉得 GitHub 导入步骤多，可以用官方的一键脚本。只需 <strong>Python 3 + 一个脚本文件</strong>，脚本里已内嵌完整程序，不用装任何依赖包：</p>
+<h2 id="十六、不想用-GitHub？还有两种更简单的部署方式"><a href="#十六、不想用-GitHub？还有两种更简单的部署方式" class="headerlink" title="十六、不想用 GitHub？还有两种更简单的部署方式"></a>十六、不想用 GitHub？还有两种更简单的部署方式</h2><h3 id="方式-A：一键部署脚本（3-分钟，纯新手推荐）"><a href="#方式-A：一键部署脚本（3-分钟，纯新手推荐）" class="headerlink" title="方式 A：一键部署脚本（3 分钟，纯新手推荐）"></a>方式 A：一键部署脚本（3 分钟，纯新手推荐）</h3><p>如果觉得 GitHub 导入步骤多，可以用官方的一键脚本。只需 <strong>Python 3 + 一个脚本文件</strong>，脚本里已内嵌完整程序，不用装任何依赖包。脚本在 <a target="_blank" rel="noopener" href="https://github.com/CKevens/cloudflare-notify/releases/latest">Releases 下载页</a> 的压缩包里（<code>cloudflare-notify-v*.zip</code>，含 <code>deploy-oneclick.py</code> 和 <code>一键部署.bat</code>）：</p>
 <ol>
 <li>到 <code>python.org/downloads</code> 安装 Python 3，**安装时勾选 “Add Python to PATH”**。</li>
 <li>到 <code>dash.cloudflare.com/profile/api-tokens</code> 创建 Token，选 <strong>Edit Cloudflare Workers</strong> 模板，复制保存（只显示一次）。</li>
@@ -673,10 +676,11 @@
 </ul>
 <p><strong>相关链接</strong>（仓库地址是公开项目地址，可放心访问）：</p>
 <ul>
-<li>项目仓库：<code>https://github.com/CKevens/cloudflare-notify</code></li>
+<li>项目仓库：<a target="_blank" rel="noopener" href="https://github.com/CKevens/cloudflare-notify">https://github.com/CKevens/cloudflare-notify</a></li>
+<li><strong>下载地址</strong>：<a target="_blank" rel="noopener" href="https://github.com/CKevens/cloudflare-notify/releases/latest">https://github.com/CKevens/cloudflare-notify/releases/latest</a>（打包好的单文件脚本，下载 <code>cloudflare-notify-v*.zip</code> 解压即用）</li>
 <li>详细部署文档：仓库内的 <code>GITHUB_DEPLOY.md</code></li>
 <li>常见问题排查：仓库内的 <code>TROUBLESHOOTING.md</code></li>
-<li>版本更新记录：仓库的 GitHub Releases 页面</li>
+<li>版本更新记录：仓库的 <a target="_blank" rel="noopener" href="https://github.com/CKevens/cloudflare-notify/releases">GitHub Releases 页面</a></li>
 </ul>
 <blockquote>
 <p>📌 <strong>关于许可</strong>：项目采用 PolyForm Noncommercial 1.0.0 许可，<strong>个人及非营利用途免费</strong>；公司、团体及商业用途需事先取得书面授权，详见仓库内的 <code>COMMERCIAL_LICENSE.md</code>。</p>
