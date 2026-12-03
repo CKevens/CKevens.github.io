@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="CKevens">
+
+
+
+
+
+<title>书签再也不怕丢：BookmarkSync 跨浏览器同步插件图文搭建指南 | CKevens Blog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">CKevens Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">CKevens Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">书签再也不怕丢：BookmarkSync 跨浏览器同步插件图文搭建指南</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">CKevens</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 3, 2026&nbsp;&nbsp;13:20:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/MyProject/">MyProject</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <blockquote>
+<p>一句话介绍：一个插件通吃 Chrome &#x2F; Edge &#x2F; Firefox，把你的书签同步到自己掌控的 GitHub 私有仓库里，多设备双向同步，<strong>不需要买第三方同步服务，数据完全归你</strong>。</p>
+</blockquote>
+<p>本文面向完全没有部署经验的新手。文中所有域名、仓库名、令牌、账号均为<strong>占位符</strong>，请替换成你自己的值。</p>
+<hr>
+<h2 id="先看它解决什么问题"><a href="#先看它解决什么问题" class="headerlink" title="先看它解决什么问题"></a>先看它解决什么问题</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/01-%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.png" class="" title="工作原理">
+
+<p>你有两台电脑、几个浏览器，收藏夹里的书签各存各的，换台设备就找不到了。这个插件把所有书签存进 GitHub 私有仓库：</p>
+<ul>
+<li>新增、改名、改网址、删除、移动、调顺序、改文件夹层级，全都同步</li>
+<li>一份插件包兼容 Chrome、Edge、Firefox 及多数 Chromium 系浏览器</li>
+<li>数据存在<strong>自己的私有仓库</strong>，不是任何第三方服务</li>
+</ul>
+<blockquote>
+<p>💡 只同步书签树（bookmarks），<strong>不同步</strong>当前打开的标签页、浏览历史、密码。权限只申请 <code>bookmarks</code> &#x2F; <code>storage</code> &#x2F; <code>alarms</code> 三项，最小权限。</p>
+</blockquote>
+<hr>
+<h2 id="五步路线图"><a href="#五步路线图" class="headerlink" title="五步路线图"></a>五步路线图</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/02-%E6%80%BB%E4%BD%93%E8%B7%AF%E7%BA%BF.png" class="" title="总体路线">
+
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+<th>大致耗时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>GitHub 建私有仓库</td>
+<td>1 分钟</td>
+</tr>
+<tr>
+<td>2</td>
+<td>生成访问令牌</td>
+<td>2 分钟</td>
+</tr>
+<tr>
+<td>3</td>
+<td>下载插件并加载到浏览器</td>
+<td>3 分钟</td>
+</tr>
+<tr>
+<td>4</td>
+<td>填配置，测试连接</td>
+<td>2 分钟</td>
+</tr>
+<tr>
+<td>5</td>
+<td>立即同步，接入第二台浏览器</td>
+<td>2 分钟</td>
+</tr>
+</tbody></table>
+<p>不需要服务器，不用买服务，10 分钟搞定。</p>
+<hr>
+<h2 id="一、第-1-2-步：准备仓库和令牌"><a href="#一、第-1-2-步：准备仓库和令牌" class="headerlink" title="一、第 1-2 步：准备仓库和令牌"></a>一、第 1-2 步：准备仓库和令牌</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/03-%E5%87%86%E5%A4%87%E4%BB%93%E5%BA%93%E4%B8%8E%E4%BB%A4%E7%89%8C.png" class="" title="准备仓库与令牌">
+
+<h3 id="1-1-建私有仓库"><a href="#1-1-建私有仓库" class="headerlink" title="1.1 建私有仓库"></a>1.1 建私有仓库</h3><ol>
+<li>GitHub 新建一个仓库，<strong>一定要选 Private</strong></li>
+<li>默认分支建议 <code>main</code>，仓库可以是空的</li>
+<li>插件只会读写其中 <code>bookmarks.json</code> 一个文件，其他文件不会动</li>
+</ol>
+<h3 id="1-2-生成访问令牌（PAT）"><a href="#1-2-生成访问令牌（PAT）" class="headerlink" title="1.2 生成访问令牌（PAT）"></a>1.2 生成访问令牌（PAT）</h3><p>二选一即可：</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>必须授予的权限</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>classic PAT（推荐新手）</strong></td>
+<td>勾选完整 <code>repo</code> scope</td>
+</tr>
+<tr>
+<td><strong>fine-grained PAT</strong></td>
+<td>Repository access 选中目标仓库；Contents 设为 <code>Read and write</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ fine-grained 只给 <code>Read</code> 时读取正常但写入必然 403；classic 只勾 <code>public_repo</code> 无法读写私有仓库。组织仓库还需点 <strong>Authorize SSO</strong>。</p>
+</blockquote>
+<p>令牌只在扩展本地和 api.github.com 请求头出现，不写进仓库文件，界面也是脱敏显示。建议用专用令牌并定期轮换。</p>
+<hr>
+<h2 id="二、第-3-步：加载插件到浏览器"><a href="#二、第-3-步：加载插件到浏览器" class="headerlink" title="二、第 3 步：加载插件到浏览器"></a>二、第 3 步：加载插件到浏览器</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/04-%E5%8A%A0%E8%BD%BD%E6%8F%92%E4%BB%B6.png" class="" title="加载插件">
+
+<p>下载 <code>bookmark-sync-extension.zip</code> 并解压，<strong>所有浏览器都用同一个解压目录</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>浏览器</th>
+<th>打开这个地址</th>
+<th>选择</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chrome</td>
+<td><code>chrome://extensions</code></td>
+<td>开开发者模式 → 加载已解压的扩展，选 <code>dist/extension</code></td>
+</tr>
+<tr>
+<td>Edge</td>
+<td><code>edge://extensions</code></td>
+<td>开开发者模式 → 加载解压缩的扩展，选 <code>dist/extension</code></td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td><code>about:debugging#/runtime/this-firefox</code></td>
+<td>临时载入附加组件，选 <code>manifest.json</code></td>
+</tr>
+<tr>
+<td>Opera &#x2F; Brave &#x2F; Vivaldi</td>
+<td>扩展管理页</td>
+<td>加载已解压的扩展，选 <code>dist/extension</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 Firefox 的”临时载入”重启后会失效，开发期可用 <code>web-ext run --source-dir dist/extension</code> 持续加载，正式使用需签名安装。</p>
+</blockquote>
+<h3 id="安装后的默认状态"><a href="#安装后的默认状态" class="headerlink" title="安装后的默认状态"></a>安装后的默认状态</h3><p>安装或重新载入后，<strong>默认不写入任何数据</strong>：不生成设备 ID、不建闹钟、不访问 GitHub、书签变化不产生任何写入。只有填完配置并点”立即同步”或开启自动同步后才开始工作。</p>
+<hr>
+<h2 id="三、第-4-步：填配置"><a href="#三、第-4-步：填配置" class="headerlink" title="三、第 4 步：填配置"></a>三、第 4 步：填配置</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/05-%E9%85%8D%E7%BD%AE%E8%AF%B4%E6%98%8E.png" class="" title="配置说明">
+
+<p>点工具栏图标打开弹窗，依次填写：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>填什么</th>
+<th>默认</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>owner</code></td>
+<td>GitHub 用户名 &#x2F; 组织名</td>
+<td>空</td>
+</tr>
+<tr>
+<td><code>repo</code></td>
+<td>仓库名</td>
+<td>空</td>
+</tr>
+<tr>
+<td><code>branch</code></td>
+<td>分支</td>
+<td>main</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>同步文件路径</td>
+<td>bookmarks.json</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>第 1.2 步的令牌</td>
+<td>空</td>
+</tr>
+<tr>
+<td><code>autoSync</code></td>
+<td>自动同步开关</td>
+<td>关</td>
+</tr>
+<tr>
+<td><code>syncIntervalMinutes</code></td>
+<td>定时同步间隔</td>
+<td>15 分钟</td>
+</tr>
+<tr>
+<td><code>conflictStrategy</code></td>
+<td>冲突策略</td>
+<td>备份远端，保留本地</td>
+</tr>
+</tbody></table>
+<p>填好后先点 <strong>测试连接</strong>：它会显示仓库可访问、有无写权限、同步文件是否存在。<strong>这一步只发只读请求，不会写入仓库。</strong></p>
+<blockquote>
+<p>💡 配置有校验：输入不完整会存成”草稿”不生效，并提示你修正；存在草稿时同步会被拒绝，避免用旧配置误操作。</p>
+</blockquote>
+<hr>
+<h2 id="四、第-5-步：首次同步"><a href="#四、第-5-步：首次同步" class="headerlink" title="四、第 5 步：首次同步"></a>四、第 5 步：首次同步</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/06-%E9%A6%96%E6%AC%A1%E5%90%8C%E6%AD%A5.png" class="" title="首次同步">
+
+<p>点 <strong>立即同步</strong>，弹窗会显示百分比进度条：</p>
+<ol>
+<li>检查草稿与配置合法性</li>
+<li>读取浏览器书签，生成稳定 UUID 标识</li>
+<li>三方比较（基准树 &#x2F; 当前本地 &#x2F; 当前远端）</li>
+<li>带 SHA 乐观锁写入远端</li>
+<li>更新基准树，100% 完成</li>
+</ol>
+<p>首次同步的方向：</p>
+<ul>
+<li>仓库里<strong>没有</strong> <code>bookmarks.json</code> → 自动创建，把本地书签完整推上去</li>
+<li>仓库里<strong>已有</strong>本插件格式的书签 → 远端优先，但本地会先留一份快照</li>
+</ul>
+<blockquote>
+<p>💡 接入第二台浏览器时，加载同一个包、配置好后点”立即同步”。因为远端已有书签，插件会先留本地快照再采用远端，不会覆盖你已有的数据。</p>
+</blockquote>
+<hr>
+<h2 id="五、日常同步方式"><a href="#五、日常同步方式" class="headerlink" title="五、日常同步方式"></a>五、日常同步方式</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/07-%E6%97%A5%E5%B8%B8%E5%90%8C%E6%AD%A5.png" class="" title="日常同步">
+
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>触发条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手动</td>
+<td>弹窗点”立即同步”，任何状态都可用</td>
+</tr>
+<tr>
+<td>书签变化</td>
+<td>增删改移动后去抖 3 秒（开自动同步时直接同步）</td>
+</tr>
+<tr>
+<td>定时</td>
+<td>开启自动同步后每 15 分钟</td>
+</tr>
+<tr>
+<td>冲突处理</td>
+<td>点冲突策略按钮后立即同步一次</td>
+</tr>
+</tbody></table>
+<h3 id="冲突怎么办"><a href="#冲突怎么办" class="headerlink" title="冲突怎么办"></a>冲突怎么办</h3><p>两端在两次同步之间都改了书签时，弹窗出现两个按钮：</p>
+<ul>
+<li><strong>备份远端，保留本地</strong>（默认）：把远端快照提交到 <code>backups/</code>，再把本地推上去</li>
+<li><strong>备份本地，采用远端</strong>：把本地快照存好，再用远端树重建本地结构</li>
+</ul>
+<p>任何覆盖性操作前都会自动备份，发现异常可从 <code>backups/</code> 或扩展本地快照回滚。</p>
+<hr>
+<h2 id="六、常见问题对照表"><a href="#六、常见问题对照表" class="headerlink" title="六、常见问题对照表"></a>六、常见问题对照表</h2><img src="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/07-%E6%97%A5%E5%B8%B8%E5%90%8C%E6%AD%A5.png" class="" title="日常同步">
+
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 &#x2F; 解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>403 Resource not accessible...</code></td>
+<td>令牌缺写权限：classic 勾 <code>repo</code>；fine-grained 设 Contents 读写；组织仓库点 Authorize SSO</td>
+</tr>
+<tr>
+<td>测试连接显示无写权限</td>
+<td>GitHub 返回 <code>push=false</code>，按上一条调整令牌后重试</td>
+</tr>
+<tr>
+<td>首次同步后本地书签被替换</td>
+<td>远端已有书签且本地非空，这是设计的”远端优先”，本地已留快照可恢复</td>
+</tr>
+<tr>
+<td>同步一直显示进行中</td>
+<td>关闭再打开弹窗看状态；刷新扩展后重试，别连续点同步</td>
+</tr>
+<tr>
+<td>提示”存在尚未生效的暂存配置”</td>
+<td>上次输入没通过校验存成草稿，补全后重新保存配置</td>
+</tr>
+<tr>
+<td>Firefox 重启后插件消失</td>
+<td>“临时载入”重启失效，开发期用 <code>web-ext run</code>，正式用需签名安装</td>
+</tr>
+<tr>
+<td>删除的书签又出现</td>
+<td>旧版浏览器缓存了 GitHub 响应，已在本版修复，更新并删除后立即同步一次</td>
+</tr>
+<tr>
+<td>同步失败 409</td>
+<td>多端并发 SHA 不匹配，等对方完成后重新同步，不会静默覆盖</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="七、注意事项"><a href="#七、注意事项" class="headerlink" title="七、注意事项"></a>七、注意事项</h2><ul>
+<li>同步文件可能包含完整书签标题与 URL，<strong>务必用 Private 仓库</strong></li>
+<li>令牌只在扩展本地与请求头出现，不写进源码、文档、提交信息</li>
+<li>classic PAT 的 <code>repo</code> scope 权限较宽，建议专用账户或专用令牌并定期轮换</li>
+<li>无第三方运行时依赖、无遥测、无远程脚本</li>
+<li>Safari 未验证（bookmarks API 行为不同且需单独签名打包）</li>
+</ul>
+<hr>
+<p>搞定！现在无论换多少台电脑、几个浏览器，书签都自动保持一致，再也不怕收藏夹丢了。</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>CKevens</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://ckevens.github.io/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">https://ckevens.github.io/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2025 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8%E6%8F%92%E4%BB%B6/"># 浏览器插件</a>
+                    
+                        <a href="/tags/%E4%B9%A6%E7%AD%BE%E5%90%8C%E6%AD%A5/"># 书签同步</a>
+                    
+                        <a href="/tags/GitHub/"># GitHub</a>
+                    
+                        <a href="/tags/Chrome/"># Chrome</a>
+                    
+                        <a href="/tags/Firefox/"># Firefox</a>
+                    
+                        <a href="/tags/%E5%B0%8F%E7%99%BD%E6%95%99%E7%A8%8B/"># 小白教程</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+                <a class="prev" rel="prev" href="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">手机扫码就把文件传到电视：SFTT 局域网文件传输图文搭建指南</a>
+            
+            
+            <a class="next" rel="next" href="/2026/12/03/CloudflareTunnel-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">没有公网 IP 也能远程访问家里设备：Cloudflare Tunnel 插件图文搭建指南</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© CKevens | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/CKevens" target="_blank">CKevens</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>

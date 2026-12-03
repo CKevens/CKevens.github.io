@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="CKevens">
+
+
+
+
+
+<title>手机扫码就把文件传到电视：SFTT 局域网文件传输图文搭建指南 | CKevens Blog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">CKevens Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">CKevens Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">手机扫码就把文件传到电视：SFTT 局域网文件传输图文搭建指南</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">CKevens</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 3, 2026&nbsp;&nbsp;13:30:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/MyProject/">MyProject</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <blockquote>
+<p>一句话介绍：给电视装一个 SFTT 应用，屏幕上显示二维码，手机扫码打开网页就能把文件传过去。<strong>手机不用装 App，不限文件格式和大小，断网重连还能续传。</strong></p>
+</blockquote>
+<p>本文面向完全没有部署经验的新手。文中所有 IP、地址、端口均为<strong>占位符</strong>，请替换成你自己的值。</p>
+<hr>
+<h2 id="先看效果：它能帮你做什么"><a href="#先看效果：它能帮你做什么" class="headerlink" title="先看效果：它能帮你做什么"></a>先看效果：它能帮你做什么</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/01-%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.png" class="" title="工作原理">
+
+<p>想把手机里的视频投到电视上看？传统方式要么用数据线，要么装一堆 App、注册账号。SFTT 的思路是：</p>
+<ol>
+<li>电视端装好 SFTT，屏幕上显示一个二维码</li>
+<li>手机扫一下码，浏览器打开上传页</li>
+<li>选文件，电视上就能看到，点开即播</li>
+</ol>
+<p>特点：</p>
+<ul>
+<li><strong>零安装</strong>：手机端不用装 App，浏览器扫码就能传</li>
+<li><strong>不限格式大小</strong>：视频、压缩包、50GB 大文件都行</li>
+<li><strong>断点续传</strong>：传一半断了，重连只补缺失部分</li>
+<li><strong>完整性校验</strong>：逐片 SHA-256，保证文件不损坏</li>
+</ul>
+<hr>
+<h2 id="四步路线图"><a href="#四步路线图" class="headerlink" title="四步路线图"></a>四步路线图</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/02-%E6%80%BB%E4%BD%93%E8%B7%AF%E7%BA%BF.png" class="" title="总体路线">
+
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>拿到电视端 SFTT 安装包（APK）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>装到电视上，打开显示二维码</td>
+</tr>
+<tr>
+<td>3</td>
+<td>手机同 WiFi 扫码打开上传页</td>
+</tr>
+<tr>
+<td>4</td>
+<td>选文件传输，电视端打开</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 交付形态只有电视端。手机端原生 App 已停用，用浏览器就够了——这恰恰是最方便的地方。</p>
+</blockquote>
+<hr>
+<h2 id="一、第-1-2-步：把-SFTT-装到电视"><a href="#一、第-1-2-步：把-SFTT-装到电视" class="headerlink" title="一、第 1-2 步：把 SFTT 装到电视"></a>一、第 1-2 步：把 SFTT 装到电视</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/03-%E5%AE%89%E8%A3%85APK.png" class="" title="安装 APK">
+
+<h3 id="方式-A：adb-安装（推荐，无需拔-U-盘）"><a href="#方式-A：adb-安装（推荐，无需拔-U-盘）" class="headerlink" title="方式 A：adb 安装（推荐，无需拔 U 盘）"></a>方式 A：adb 安装（推荐，无需拔 U 盘）</h3><ol>
+<li>电视上打开 <strong>设置 → 网络 ADB 调试</strong></li>
+<li>电脑执行（IP 换成你电视的）：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">adb connect 192.168.1.100:5555</span><br></pre></td></tr></table></figure>
+
+<ol start="3">
+<li>电视屏幕弹出授权提示，点<strong>允许</strong></li>
+<li>安装：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">adb install SFTT-v3.0-TV.apk</span><br></pre></td></tr></table></figure>
+
+<h3 id="方式-B：U-盘安装"><a href="#方式-B：U-盘安装" class="headerlink" title="方式 B：U 盘安装"></a>方式 B：U 盘安装</h3><ol>
+<li>把 APK 拷进 U 盘，插到电视上</li>
+<li>用电视的文件管理器找到 APK</li>
+<li>确认安装（需允许”未知来源”安装）</li>
+<li>桌面找到 <strong>SFTT</strong> 图标，打开</li>
+</ol>
+<blockquote>
+<p>💡 打开后左上角显示”SFTT v3.0”，左侧是二维码和上传地址（形如 <code>http://电视IP:9527</code>），右侧是已接收文件列表。</p>
+</blockquote>
+<hr>
+<h2 id="二、第-3-4-步：扫码传文件"><a href="#二、第-3-4-步：扫码传文件" class="headerlink" title="二、第 3-4 步：扫码传文件"></a>二、第 3-4 步：扫码传文件</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/04-%E6%89%AB%E7%A0%81%E4%B8%8A%E4%BC%A0.png" class="" title="扫码上传">
+
+<ol>
+<li><strong>扫码</strong>：确保手机和电视在同一个 WiFi 下，用手机相机或浏览器扫电视上的二维码</li>
+<li><strong>打开上传页</strong>：浏览器自动连到电视的内置网页</li>
+<li><strong>选文件</strong>：可以多选，系统自动排队</li>
+<li><strong>看进度</strong>：实时显示百分比，新传的文件排在最前面</li>
+<li><strong>打开</strong>：在电视上用遥控器选中文件，点开即可播放&#x2F;查看</li>
+</ol>
+<blockquote>
+<p>💡 最多 5 个文件同时传输，几百个文件自动排队。任意格式、不限大小，实测 300MB 大文件约 54 秒传完。</p>
+</blockquote>
+<hr>
+<h2 id="三、核心能力：为什么能传大文件"><a href="#三、核心能力：为什么能传大文件" class="headerlink" title="三、核心能力：为什么能传大文件"></a>三、核心能力：为什么能传大文件</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/05-%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0.png" class="" title="断点续传">
+
+<h3 id="分块-多线程"><a href="#分块-多线程" class="headerlink" title="分块 + 多线程"></a>分块 + 多线程</h3><p>文件被切成 4MB 的小块，多个块通过多条连接并行传输，速度快。</p>
+<h3 id="断点续传"><a href="#断点续传" class="headerlink" title="断点续传"></a>断点续传</h3><ul>
+<li>电视端用一个”位图”记录哪些块已经收到</li>
+<li>断网重连或 App 重启后，手机端只补传缺失的块</li>
+<li>稳定文件 ID（名字+大小+修改时间派生）是续传的凭据</li>
+</ul>
+<h3 id="流式直写-逐片校验"><a href="#流式直写-逐片校验" class="headerlink" title="流式直写 + 逐片校验"></a>流式直写 + 逐片校验</h3><ul>
+<li>服务端收到数据块直接写进目标文件，<strong>不把整个文件读进内存</strong></li>
+<li>实测传 300MB 文件，电视端内存只涨了约 4MB——所以 50GB 级大文件也不怕</li>
+<li>每个块都做 SHA-256 校验，传错的块会被拒绝，保证文件完整</li>
+</ul>
+<hr>
+<h2 id="四、双遥控器支持"><a href="#四、双遥控器支持" class="headerlink" title="四、双遥控器支持"></a>四、双遥控器支持</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/06-%E5%8F%8C%E9%81%A5%E6%8E%A7%E5%99%A8.png" class="" title="双遥控器">
+
+<p>电视端同时支持两种遥控器，操作行为完全一致：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>电视自带遥控器</th>
+<th>手机网页遥控器</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方向键移动焦点</td>
+<td>✅ 系统原生</td>
+<td>✅ 页面右下角方向键</td>
+</tr>
+<tr>
+<td>确认键打开</td>
+<td>✅ OK 键</td>
+<td>✅ OK 按钮</td>
+</tr>
+<tr>
+<td>返回键</td>
+<td>✅ 系统返回</td>
+<td>✅ 返回按钮</td>
+</tr>
+</tbody></table>
+<p>手机网页遥控器面板在上传页右下角（▲◀OK▶▼ + 返回），还实时显示”电视端选中：xxx”。躺着用手机也能操作电视上的文件列表。</p>
+<hr>
+<h2 id="五、贴心设计：清空列表不删文件"><a href="#五、贴心设计：清空列表不删文件" class="headerlink" title="五、贴心设计：清空列表不删文件"></a>五、贴心设计：清空列表不删文件</h2><img src="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/07-%E6%B8%85%E7%A9%BA%E5%88%97%E8%A1%A8.png" class="" title="清空列表">
+
+<p>文件多了列表很乱？右上角有个红色”<strong>清空</strong>“按钮：</p>
+<ul>
+<li>点它弹确认框，确认后列表变空</li>
+<li><strong>磁盘上的文件一个都不会被删</strong></li>
+<li>清空是持久的：刷新页面、重启 App 列表都还是空的</li>
+<li>重新传同名文件时，该文件会自动回到列表</li>
+<li>正在传输中的条目会保留，不会被清掉</li>
+</ul>
+<blockquote>
+<p>💡 这是刻意的设计：清空只是”隐藏列表显示”，不碰文件本身。误点了也不用慌，重新传一次同名文件就回来了。</p>
+</blockquote>
+<hr>
+<h2 id="六、常见问题对照表"><a href="#六、常见问题对照表" class="headerlink" title="六、常见问题对照表"></a>六、常见问题对照表</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 &#x2F; 解决</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手机扫码打不开</td>
+<td>手机和电视不在同一 WiFi；或电视端没打开，确认屏幕显示二维码</td>
+</tr>
+<tr>
+<td>adb connect 失败</td>
+<td>电视没开”网络 ADB 调试”，或屏幕授权没点允许</td>
+</tr>
+<tr>
+<td>安装被拦截</td>
+<td>电视需允许”未知来源”安装，或空间不足</td>
+</tr>
+<tr>
+<td>传着传着断了</td>
+<td>网络不稳，重连后会自动续传，只需重选同一文件</td>
+</tr>
+<tr>
+<td>文件打开失败</td>
+<td>电视系统不支持该格式，换个播放器或格式</td>
+</tr>
+<tr>
+<td>遥控器方向键没反应</td>
+<td>焦点可能不在列表上，先按方向键让焦点落到文件项</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="七、安全说明"><a href="#七、安全说明" class="headerlink" title="七、安全说明"></a>七、安全说明</h2><ul>
+<li>当前是<strong>可信局域网</strong>内的明文传输，适合家里用</li>
+<li>如果要放到公网或不信任的网络，需要加 TLS 或一次性 token</li>
+<li>建议只在自己的家庭 WiFi 下使用</li>
+</ul>
+<hr>
+<h2 id="附：想自己编译-验证？"><a href="#附：想自己编译-验证？" class="headerlink" title="附：想自己编译 &#x2F; 验证？"></a>附：想自己编译 &#x2F; 验证？</h2><p>项目还提供了 Python 参考实现（零第三方依赖）和完整的验证脚本，适合想深入了解协议的进阶用户：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 电视端接收</span></span><br><span class="line">python tv_receiver.py --out-dir ./received</span><br><span class="line"><span class="comment"># 手机端发送（自动发现电视）</span></span><br><span class="line">python phone_sender.py file1.mp4 file2.zip</span><br><span class="line"><span class="comment"># 端到端自检</span></span><br><span class="line">python selftest.py</span><br><span class="line"><span class="comment"># Android 电视端编译</span></span><br><span class="line"><span class="built_in">cd</span> android &amp;&amp; bash build/build.sh</span><br></pre></td></tr></table></figure>
+
+<p>已实测验证：UDP 自动发现、TCP&#x2F;HTTP 双通道传输、SHA-256 一致性、300MB 大文件、断点续传、60 文件并发，全部通过。</p>
+<hr>
+<p>搞定！现在手机里的视频、文件，扫个码就能传到电视上看，不用再折腾数据线或各种投屏 App 了。</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>CKevens</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://ckevens.github.io/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">https://ckevens.github.io/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2025 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/%E5%B0%8F%E7%99%BD%E6%95%99%E7%A8%8B/"># 小白教程</a>
+                    
+                        <a href="/tags/Android/"># Android</a>
+                    
+                        <a href="/tags/%E5%B1%80%E5%9F%9F%E7%BD%91/"># 局域网</a>
+                    
+                        <a href="/tags/%E6%96%87%E4%BB%B6%E4%BC%A0%E8%BE%93/"># 文件传输</a>
+                    
+                        <a href="/tags/%E7%94%B5%E8%A7%86/"># 电视</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/12/03/BookmarkSync-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">书签再也不怕丢：BookmarkSync 跨浏览器同步插件图文搭建指南</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© CKevens | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/CKevens" target="_blank">CKevens</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
