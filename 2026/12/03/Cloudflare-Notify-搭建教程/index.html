@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="P4x1s">
+
+
+
+
+
+<title>零成本自建消息推送中心：Cloudflare Notify 图文搭建完全指南 | P4x1s Blog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">P4x1s Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">P4x1s Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">零成本自建消息推送中心：Cloudflare Notify 图文搭建完全指南</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">P4x1s</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 3, 2026&nbsp;&nbsp;9:40:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/Cloudflare/">Cloudflare</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <blockquote>
+<p>一句话介绍：用 Cloudflare 免费额度搭一个属于自己的「消息中转站」，让脚本、网站监控、路由器、CI 流水线的告警都能汇总到一个网页，并顺手推到企业微信 &#x2F; 钉钉 &#x2F; 飞书。<strong>不需要服务器、不需要买域名、不需要绑银行卡，全程数据都在你自己的账号里。</strong></p>
+</blockquote>
+<p>本文面向完全没有部署经验的新手。每一步都写明「做什么、填什么、怎么判断成功」，照着做即可。文中所有域名、密钥、Webhook 均为<strong>占位符或已打码</strong>，请替换成你自己的值。</p>
+<hr>
+<h2 id="一、先看看做出来是什么样"><a href="#一、先看看做出来是什么样" class="headerlink" title="一、先看看做出来是什么样"></a>一、先看看做出来是什么样</h2><p>部署完成后，你会得到一个专属网址，打开是这样的消息中心：</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/10-%E9%80%9A%E7%9F%A5%E4%B8%AD%E5%BF%83%E4%B8%BB%E7%95%8C%E9%9D%A2.png" class="" title="通知中心主界面">
+
+<blockquote>
+<p>图 1：通知中心首页。左侧是接入配置，右侧是统计看板和最近通知，顶部有快捷导航。所有消息都保存在你自己的 Cloudflare 账号中，不经过任何第三方平台。</p>
+</blockquote>
+<p>把页面往下滚动，还能看到通知渠道、手机直达、密钥管理、发送测试等完整功能区：</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/11-%E5%8A%9F%E8%83%BD%E5%8D%A1%E7%89%87%E6%80%BB%E8%A7%88.png" class="" title="全部功能卡片总览">
+
+<blockquote>
+<p>图 2：完整功能一览。个人版 &#x2F; 团队版、深浅主题、多语言都集成在同一页；电脑和手机自适应排版。</p>
+</blockquote>
+<hr>
+<h2 id="二、先弄懂它的工作原理（30-秒）"><a href="#二、先弄懂它的工作原理（30-秒）" class="headerlink" title="二、先弄懂它的工作原理（30 秒）"></a>二、先弄懂它的工作原理（30 秒）</h2><p>别被「Worker」「KV」这些词吓到，先记住一条消息是怎么走的：</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/01-%E5%B7%A5%E4%BD%9C%E5%8E%9F%E7%90%86.png" class="" title="工作原理流程图">
+
+<blockquote>
+<p>图 3：一条通知的完整路径。事件源只负责发一次 HTTP 请求，后面的校验、存储、分发全部由 Cloudflare 自动完成。</p>
+</blockquote>
+<p>翻译成大白话：</p>
+<ol>
+<li>你的脚本 &#x2F; 监控 &#x2F; 路由器在事件发生时，往一个网址发一条请求（就像发一条「微信消息」）。</li>
+<li>Cloudflare 检查请求里带的密钥对不对，不对就拒绝。</li>
+<li>通过后把消息存进你的「KV 存储」（可以理解成一个云端的记事本）。</li>
+<li>同时把消息分发到网页收件箱，以及你配置好的企业微信 &#x2F; 钉钉 &#x2F; 飞书等渠道。</li>
+<li>你打开网页，输入查看密钥登录，就能看到所有消息。</li>
+</ol>
+<p><strong>三个名词先混个脸熟</strong>（后面会反复出现）：</p>
+<table>
+<thead>
+<tr>
+<th>名词</th>
+<th>是什么</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Worker</td>
+<td>一段跑在 Cloudflare 全球节点上的程序</td>
+<td>一台永远在线、不用你维护的服务器</td>
+</tr>
+<tr>
+<td>KV</td>
+<td>Cloudflare 提供的键值存储</td>
+<td>一个云端记事本，用来存消息</td>
+</tr>
+<tr>
+<td>Webhook</td>
+<td>软件在事件发生时自动发的一条 HTTP 请求</td>
+<td>软件主动给你「发消息」的动作</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="三、完整路线图：一共-4-步"><a href="#三、完整路线图：一共-4-步" class="headerlink" title="三、完整路线图：一共 4 步"></a>三、完整路线图：一共 4 步</h2><img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/02-%E6%80%BB%E4%BD%93%E8%B7%AF%E7%BA%BF.png" class="" title="总体路线图">
+
+<blockquote>
+<p>图 4：从零到可用的四个阶段。每一步都有明确的「做完了」判断标准，不会出现「不知道对不对」的情况。</p>
+</blockquote>
+<p>按顺序做完这四步，你就能收到第一条通知了。后面的「进阶配置」都是可选锦上添花，不影响基础使用。</p>
+<hr>
+<h2 id="四、第-0-步：准备工作（只需两个免费账号）"><a href="#四、第-0-步：准备工作（只需两个免费账号）" class="headerlink" title="四、第 0 步：准备工作（只需两个免费账号）"></a>四、第 0 步：准备工作（只需两个免费账号）</h2><table>
+<thead>
+<tr>
+<th>需要准备</th>
+<th>怎么弄</th>
+<th>费用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cloudflare 账号</td>
+<td>打开 <code>dash.cloudflare.com</code> 注册，邮箱验证即可</td>
+<td>免费，无需绑卡</td>
+</tr>
+<tr>
+<td>GitHub 账号</td>
+<td>打开 <code>github.com</code> 注册</td>
+<td>免费</td>
+</tr>
+</tbody></table>
+<p>项目代码已经开源在 <code>https://github.com/P4x1s/cloudflare-notify</code>，<strong>直接用这个仓库导入即可</strong>，不需要你自己上传代码，仓库里也不含任何密钥。</p>
+<blockquote>
+<p>提示：如果你以后想改代码，可以点仓库右上角 <strong>Fork</strong> 复制到自己的账号下，再从自己的仓库导入。新手阶段直接用原仓库最省事。</p>
+</blockquote>
+<hr>
+<h2 id="五、第-1-步：从-GitHub-导入并部署（核心步骤）"><a href="#五、第-1-步：从-GitHub-导入并部署（核心步骤）" class="headerlink" title="五、第 1 步：从 GitHub 导入并部署（核心步骤）"></a>五、第 1 步：从 GitHub 导入并部署（核心步骤）</h2><p>登录 Cloudflare 后台，按下面路径点：</p>
+<p><strong>左侧菜单 Workers &amp; Pages → Create application → 来源选 GitHub → 选中 <code>cloudflare-notify</code> 仓库 → 按图填写配置项</strong></p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/03-%E5%AF%BC%E5%85%A5GitHub.png" class="" title="从 GitHub 导入仓库并部署">
+
+<blockquote>
+<p>图 5：导入配置页。这是最关键的一步，配置项一个都不能填错。</p>
+</blockquote>
+<p>各项填写说明：</p>
+<table>
+<thead>
+<tr>
+<th>配置项</th>
+<th>填什么</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repository（仓库）</td>
+<td><code>P4x1s / cloudflare-notify</code></td>
+<td>项目开源仓库，搜索框里输入名字就能找到</td>
+</tr>
+<tr>
+<td>Project name（项目名）</td>
+<td><code>cloudflare-notify</code></td>
+<td><strong>必须与 <code>wrangler.toml</code> 里的 <code>name</code> 完全一致</strong>，否则构建失败</td>
+</tr>
+<tr>
+<td>Production branch</td>
+<td><code>main</code></td>
+<td>默认即可</td>
+</tr>
+<tr>
+<td>Root directory</td>
+<td>留空</td>
+<td>配置文件在仓库根目录</td>
+</tr>
+<tr>
+<td>Build command</td>
+<td>留空</td>
+<td>单文件 Worker 不需要构建</td>
+</tr>
+<tr>
+<td>Deploy command</td>
+<td><code>npx wrangler deploy</code></td>
+<td>一般会自动填好，确认一下即可</td>
+</tr>
+</tbody></table>
+<p>填好后点 <strong>Save and Deploy</strong>，等待十几秒，构建状态变成绿色就成功了。Cloudflare 会给你一个类似这样的地址：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://cloudflare-notify.&lt;你的账户子域&gt;.workers.dev</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>⚠️ <strong>新手最容易踩的坑</strong></p>
+<ol>
+<li><strong>项目名写错</strong>：必须和 <code>wrangler.toml</code> 里的 <code>name</code> 完全一致（都是 <code>cloudflare-notify</code>）。改成别的名字会构建失败。</li>
+<li><strong>部署报 <code>CLOUDFLARE_API_TOKEN</code> 未设置</strong>：这是云端构建缺认证令牌。去右上角头像 → My Profile → API Tokens → Create Token，选 <strong>Edit Cloudflare Workers</strong> 模板创建，然后回到该 Worker 的 <strong>Settings → 构建 → 变量和密钥</strong> 区域，添加一条 <code>CLOUDFLARE_API_TOKEN</code>（类型选 Secret），再 Retry 失败构建即可。</li>
+<li><strong>建成了 Pages 项目</strong>（地址是 <code>.pages.dev</code>）：不用删库重建！仓库里自带 <code>_worker.js</code>（Pages advanced mode 入口）。到该 Pages 项目 Settings → Builds，把 Build command 改成留空或 <code>exit 0</code>，Build output directory 填 <code>/</code>，重新部署就能跑起来。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="六、第-2-步：验证页面能打开"><a href="#六、第-2-步：验证页面能打开" class="headerlink" title="六、第 2 步：验证页面能打开"></a>六、第 2 步：验证页面能打开</h2><p>这一步只要确认「部署成功、代码跑起来了」。</p>
+<p><strong>最可靠的做法</strong>：进入 Workers &amp; Pages → 点开你的 Worker → 在概览页顶部找到 <strong>Visit（访问）</strong> 按钮，直接点它打开。<strong>不要自己手动拼网址</strong>——拼错子域是 404 的头号原因。</p>
+<p>然后做一次「自检」：在地址栏把路径换成 <code>/api/status</code> 后回车。</p>
+<ul>
+<li>返回一段包含 <code>&quot;version&quot;: &quot;x.y.z&quot;</code> 的 JSON → Worker 完全正常。</li>
+<li>返回 <code>&#123;&quot;ok&quot;:false,&quot;error&quot;:&quot;unauthorized&quot;&#125;</code>（401）→ 说明你后面配置了查看密钥，这是<strong>正常的</strong>，见后文登录说明。</li>
+<li>仍是 Cloudflare 品牌的 404 错误页 → 请求没到达代码，检查：部署状态是否 Success、<code>workers.dev</code> 路由是否 Enabled、地址末尾是否带了多余路径。</li>
+</ul>
+<blockquote>
+<p>刚部署完时，<code>/api/status</code> 里 <code>kvBound</code>、<code>needSendToken</code> 显示 <code>false</code> 是<strong>正常的</strong>——因为还没绑定存储和密钥，接下来两步补上。</p>
+</blockquote>
+<hr>
+<h2 id="七、第-3-步：绑定-KV-存储（让消息能存下来）"><a href="#七、第-3-步：绑定-KV-存储（让消息能存下来）" class="headerlink" title="七、第 3 步：绑定 KV 存储（让消息能存下来）"></a>七、第 3 步：绑定 KV 存储（让消息能存下来）</h2><p>KV 是 Cloudflare 的键值存储，用来保存通知消息。不绑定时页面能开，但发消息会失败。</p>
+<p>按下面路径操作：</p>
+<p><strong>你的 Worker → Settings → Bindings → Add → KV Namespace</strong></p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/04-%E7%BB%91%E5%AE%9AKV.png" class="" title="绑定 KV 命名空间">
+
+<blockquote>
+<p>图 6：KV 绑定页。变量名必须精确填写，大小写敏感。</p>
+</blockquote>
+<p>填写要点：</p>
+<ol>
+<li><strong>Variable name（变量名）</strong>：精确填写 <code>NOTIFICATIONS</code>（全大写，一个字母都不能错）。</li>
+<li><strong>KV Namespace</strong>：选 Create new namespace，名字随意，例如 <code>cloudflare-notify-kv</code>。</li>
+<li>点 <strong>Add binding</strong> 保存。</li>
+</ol>
+<p><strong>立即生效，无需重新部署。</strong> 刷新 <code>/api/status</code>，看到 <code>diagnostics.kvBound: true</code> 和 <code>kvOk: true</code> 就成功了。</p>
+<blockquote>
+<p>为什么不在配置文件里写好？因为 KV 的 ID 是每个人账号独有的，没法预置。项目特意把 <code>wrangler.toml</code> 里的 KV 绑定注释掉了，就是为了让你在后台添加后不会被后续部署覆盖掉。</p>
+</blockquote>
+<hr>
+<h2 id="八、第-4-步：设置两把密钥（安全关键）"><a href="#八、第-4-步：设置两把密钥（安全关键）" class="headerlink" title="八、第 4 步：设置两把密钥（安全关键）"></a>八、第 4 步：设置两把密钥（安全关键）</h2><p>密钥是这套系统的门锁。按下面路径添加：</p>
+<p><strong>你的 Worker → Settings → Variables → Secrets → Add</strong></p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/05-%E8%AE%BE%E7%BD%AE%E5%AF%86%E9%92%A5.png" class="" title="设置两把密钥">
+
+<blockquote>
+<p>图 7：密钥配置。所有密钥值在本文里都是占位符，请自己生成。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>变量名</th>
+<th>是否必填</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>SEND_TOKEN</code></td>
+<td>强烈建议</td>
+<td><strong>管理主密钥</strong>：用来生成&#x2F;轮换推送密钥，也在后台使用。<strong>不要填进任何软件</strong></td>
+</tr>
+<tr>
+<td><code>READ_TOKEN</code></td>
+<td>可选但推荐</td>
+<td><strong>查看密钥</strong>：登录网页用。设置后网页需要登录才能看</td>
+</tr>
+</tbody></table>
+<p>生成方法：用任意密码生成器生成 32 位以上随机字符串即可，命令行也可以：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">openssl rand -hex 24</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>🔒 <strong>三条铁律</strong></p>
+<ol>
+<li>密钥只放在 Cloudflare 后台的 Secrets 里，<strong>绝不写进 GitHub 仓库</strong>。仓库是公开的，写进去等于把发送权限公开。</li>
+<li>设置 <code>READ_TOKEN</code> 后，网页会变成需要先登录的状态，这是<strong>预期行为</strong>，不是故障。打开网址会看到独立登录页：</li>
+</ol>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/12-%E8%AE%BF%E9%97%AE%E9%AA%8C%E8%AF%81%E7%99%BB%E5%BD%95%E9%A1%B5.png" class="" title="访问验证登录页">
+
+<blockquote>
+<p>图 8：登录页。输入 <code>READ_TOKEN</code> 即可进入。验证通过后服务端会签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，7 天内免重复登录。</p>
+</blockquote>
+<ol start="3">
+<li>改 <code>READ_TOKEN</code> 会让所有旧会话立即失效——这是最方便的「一键踢下线」手段。</li>
+</ol>
+</blockquote>
+<hr>
+<h2 id="九、第-5-步：发送第一条测试消息（全链路验证）"><a href="#九、第-5-步：发送第一条测试消息（全链路验证）" class="headerlink" title="九、第 5 步：发送第一条测试消息（全链路验证）"></a>九、第 5 步：发送第一条测试消息（全链路验证）</h2><p>现在来做最终验证。最简单的方式——<strong>浏览器地址栏直接粘贴</strong>这个网址：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://notify.example.com/send?token=&lt;你的SEND_TOKEN&gt;&amp;title=测试&amp;content=来自Cloudflare</span><br></pre></td></tr></table></figure>
+
+<p>把 <code>notify.example.com</code> 换成你的实际域名，<code>&lt;你的SEND_TOKEN&gt;</code> 换成你刚才设置的密钥。</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/06-%E5%8F%91%E9%80%81%E6%B5%8B%E8%AF%95.png" class="" title="发送测试消息">
+
+<blockquote>
+<p>图 9：发送测试消息。浏览器直发和 curl 命令行写法都在图里，域名和密钥均为占位符。</p>
+</blockquote>
+<p><strong>怎么判断成功？</strong></p>
+<ul>
+<li>返回 <code>&quot;ok&quot;: true</code> → 发送成功。</li>
+<li>打开通知页面能看到这条消息 → KV 存储正常。</li>
+<li>如果配了企业微信，响应里还有 <code>&quot;wecom&quot;: &#123;&quot;ok&quot;: true&#125;</code> → 推送也正常。</li>
+</ul>
+<p><strong>到这里，基础部署已经全部完成！</strong> 你可以开始把各种软件接进来了。下面的内容都是可选的进阶配置。</p>
+<hr>
+<h2 id="十、进阶-1：把消息推到企业微信-钉钉-飞书"><a href="#十、进阶-1：把消息推到企业微信-钉钉-飞书" class="headerlink" title="十、进阶 1：把消息推到企业微信 &#x2F; 钉钉 &#x2F; 飞书"></a>十、进阶 1：把消息推到企业微信 &#x2F; 钉钉 &#x2F; 飞书</h2><p>网页收件箱需要你主动打开看。如果想让消息主动弹到手机上，可以配群机器人。</p>
+<p>登录通知页 →「<strong>通知渠道</strong>」→ 选企业微信 &#x2F; 钉钉 &#x2F; 飞书 → 粘贴 Webhook → 保存即可。<strong>立即生效，无需重新部署。</strong></p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/07-%E9%80%9A%E7%9F%A5%E6%B8%A0%E9%81%93.png" class="" title="配置通知渠道">
+
+<blockquote>
+<p>图 10：通知渠道配置。Webhook 已用圆点打码，实际使用时填你自己的完整地址。</p>
+</blockquote>
+<p>以企业微信为例，Webhook 获取路径：</p>
+<blockquote>
+<p>企业微信 App → 进入群聊 → 右上角「…」→ 群机器人 → 添加机器人 → 复制 Webhook 地址</p>
+</blockquote>
+<p>拿到后粘贴到页面保存，点「测试发送」验证。钉钉、飞书同理。</p>
+<blockquote>
+<p>⚠️ Webhook 地址等同于「往群里发消息」的凭证，泄露后别人也能往你的群发消息。<strong>不要把它贴到公开场合</strong>；万一泄露，在群机器人设置里重置即可。</p>
+</blockquote>
+<hr>
+<h2 id="十一、进阶-2：绑定自己的域名（更稳定、更好记）"><a href="#十一、进阶-2：绑定自己的域名（更稳定、更好记）" class="headerlink" title="十一、进阶 2：绑定自己的域名（更稳定、更好记）"></a>十一、进阶 2：绑定自己的域名（更稳定、更好记）</h2><p><code>*.workers.dev</code> 这个官方域名在国内访问有时不稳定。如果你有自己的域名（建议用子域名，如 <code>notify.example.com</code>），强烈建议绑定。</p>
+<p><strong>你的 Worker → Settings → Domains &amp; Routes → Add → Custom Domain</strong></p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/09-%E8%87%AA%E5%AE%9A%E4%B9%89%E5%9F%9F%E5%90%8D.png" class="" title="绑定自定义域名">
+
+<blockquote>
+<p>图 11：自定义域名绑定。域名为占位符。</p>
+</blockquote>
+<ol>
+<li>填入域名，例如 <code>notify.example.com</code>。</li>
+<li>点 <strong>Add Custom Domain</strong>。</li>
+<li>Cloudflare 会自动创建 DNS 记录并签发免费 SSL 证书，等几十秒生效。</li>
+</ol>
+<p><strong>前提</strong>：你的域名已接入 Cloudflare（Nameservers 指向 Cloudflare），且要绑定的主机名没有已存在的 CNAME 记录。</p>
+<hr>
+<h2 id="十二、进阶-3：手机直达与团队协作"><a href="#十二、进阶-3：手机直达与团队协作" class="headerlink" title="十二、进阶 3：手机直达与团队协作"></a>十二、进阶 3：手机直达与团队协作</h2><p>除了群机器人，项目还支持把通知直接推到个人设备：</p>
+<ul>
+<li><strong>Bark</strong>（iOS）、<strong>PushDeer</strong>、<strong>Telegram</strong>、<strong>企业微信应用</strong>、<strong>自定义 Webhook</strong> 五种通道。</li>
+<li>每个目标可单独测试、启停、删除，发送时并行分发，静默时段自动跳过。</li>
+</ul>
+<p>团队场景可切换到团队版：添加成员、分配独立密钥、设置每日配额，成员数据按前缀隔离。个人使用保持默认「个人版」即可。</p>
+<p>多设备自适应效果：</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/13-%E5%A4%9A%E8%AE%BE%E5%A4%87%E8%87%AA%E9%80%82%E5%BA%94.png" class="" title="多设备自适应">
+
+<blockquote>
+<p>图 12：一套界面适配桌面、iPad、手机竖屏与横屏，触控目标和安全区统一处理。</p>
+</blockquote>
+<p>消息详情展开后可看全文、投递渠道记录和时间分组：</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/14-%E6%B6%88%E6%81%AF%E8%AF%A6%E6%83%85.png" class="" title="消息详情">
+
+<blockquote>
+<p>图 13：消息展开视图。即使群机器人推送失败，网页收件箱也始终保留原始记录，可随时补看。</p>
+</blockquote>
+<hr>
+<h2 id="十三、日常使用：三种发送消息方式，按场景选"><a href="#十三、日常使用：三种发送消息方式，按场景选" class="headerlink" title="十三、日常使用：三种发送消息方式，按场景选"></a>十三、日常使用：三种发送消息方式，按场景选</h2><p>部署完成后，它就是一个 HTTP 接口，任何能发网络请求的东西都能对接。</p>
+<img src="/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/08-%E4%B8%89%E7%A7%8D%E6%96%B9%E5%BC%8F.png" class="" title="三种发送消息方式">
+
+<blockquote>
+<p>图 14：三种发送方式对比。域名和密钥均为占位符。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>怎么用</th>
+<th>适合场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>① 浏览器 &#x2F; 快捷指令</td>
+<td>地址栏打开 <code>https://notify.example.com/send?token=&lt;密钥&gt;&amp;title=标题&amp;content=正文</code></td>
+<td>临时手动发一条、手机快捷指令</td>
+</tr>
+<tr>
+<td>② curl &#x2F; 脚本</td>
+<td><code>curl &quot;https://notify.example.com/send?token=&lt;密钥&gt;&amp;title=构建完成&amp;content=耗时23s&quot;</code></td>
+<td>Python &#x2F; Node &#x2F; PowerShell &#x2F; CI 流水线等自动化</td>
+</tr>
+<tr>
+<td>③ 方糖风格 key</td>
+<td><code>https://notify.example.com/&lt;密钥&gt;.send?text=标题&amp;desp=正文</code></td>
+<td>给只让填一串 key 的软件用</td>
+</tr>
+</tbody></table>
+<p>方式 ③ 需要软件支持「自定义服务器地址」。那些把域名写死、只让你填 key 的软件无法迁移——它不会把消息发到你的域名。</p>
+<h3 id="关于密钥：请一定用「轮换推送密钥」"><a href="#关于密钥：请一定用「轮换推送密钥」" class="headerlink" title="关于密钥：请一定用「轮换推送密钥」"></a>关于密钥：请一定用「轮换推送密钥」</h3><p>登录网页后，在「<strong>密钥与轮换</strong>」区域填入 <code>SEND_TOKEN</code>，点一次「<strong>生成新推送密钥</strong>」，会得到一个<strong>轮换密钥</strong>。</p>
+<blockquote>
+<p>✅ <strong>给软件填的应该是这个轮换密钥，而不是管理主密钥 <code>SEND_TOKEN</code>。</strong></p>
+<p>轮换密钥可以随时重新生成，旧的立即失效，且<strong>不需要重新部署</strong>。万一某个软件的密钥泄露，重新生成一次就解决了，主密钥依然安全。</p>
+</blockquote>
+<hr>
+<h2 id="十四、免费额度够用吗？"><a href="#十四、免费额度够用吗？" class="headerlink" title="十四、免费额度够用吗？"></a>十四、免费额度够用吗？</h2><p>Cloudflare 免费版对个人通知场景完全够用：</p>
+<table>
+<thead>
+<tr>
+<th>资源</th>
+<th>免费额度</th>
+<th>本项目消耗</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Workers 请求</td>
+<td>10 万次&#x2F;天</td>
+<td>页面自动刷新，单人常开约 1.7 万次&#x2F;天</td>
+</tr>
+<tr>
+<td>KV 读取</td>
+<td>10 万次&#x2F;天</td>
+<td>已做增量检查，没新消息时每次只读 1 次</td>
+</tr>
+<tr>
+<td>KV 写入</td>
+<td>1000 次&#x2F;天</td>
+<td>发一条消息 &#x3D; 1 次写入</td>
+</tr>
+<tr>
+<td>KV 存储</td>
+<td>1 GB</td>
+<td>消息默认 90 天自动过期，防止撑满</td>
+</tr>
+<tr>
+<td>自定义域名 + SSL</td>
+<td>免费且不限</td>
+<td>可绑多个域名</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>如果有大量高频事件（比如路由器传感器每秒上报），建议先在本地聚合再发，避免触及 KV 写入上限。项目对此内置了 Durable Object 聚合和 24 小时幂等机制。</p>
+</blockquote>
+<hr>
+<h2 id="十五、常见错误对照表"><a href="#十五、常见错误对照表" class="headerlink" title="十五、常见错误对照表"></a>十五、常见错误对照表</h2><p>遇到问题先在这里找答案，绝大多数都能对号入座：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>404，域名是 <code>.pages.dev</code></td>
+<td>建成了 Pages 且缺静态 <code>index.html</code></td>
+<td>不用重建：按第五节坑 3，用 <code>_worker.js</code>，构建命令留空，重新部署</td>
+</tr>
+<tr>
+<td>404，域名是 <code>.workers.dev</code></td>
+<td>访问地址错或路由被关</td>
+<td>用 Dashboard 的 Visit 按钮打开；检查 Domains &amp; Routes 是否 Enabled</td>
+</tr>
+<tr>
+<td>打开是「访问验证」登录页</td>
+<td>设了 <code>READ_TOKEN</code>，这是<strong>正常的</strong></td>
+<td>输入 <code>READ_TOKEN</code> 登录，或用 <code>https://你的域名/?token=&lt;READ_TOKEN&gt;</code></td>
+</tr>
+<tr>
+<td><code>/api/status</code> 返回 401</td>
+<td>同上，接口也需要凭据</td>
+<td>带 <code>X-Token: &lt;READ_TOKEN&gt;</code> 请求头，或用会话 Cookie</td>
+</tr>
+<tr>
+<td>页面能开但发消息报 500</td>
+<td>KV 没绑定</td>
+<td>按第七节绑定 <code>NOTIFICATIONS</code></td>
+</tr>
+<tr>
+<td>提示「尝试次数过多」</td>
+<td>同 IP 5 分钟内登录失败 8 次被限速</td>
+<td>等 5 分钟，确认密钥没输错</td>
+</tr>
+<tr>
+<td>登录成功但刷新又要登录</td>
+<td>浏览器拒绝 Cookie</td>
+<td>用 https 访问，确认地址栏不是 http</td>
+</tr>
+<tr>
+<td>企业微信没收到消息</td>
+<td>渠道没配或 Webhook 失效</td>
+<td>登录通知页重新填 Webhook，点「测试发送」</td>
+</tr>
+<tr>
+<td>地址被占用</td>
+<td>workers.dev 子域名全局唯一</td>
+<td>改 <code>wrangler.toml</code> 的 <code>name</code> 后重新部署</td>
+</tr>
+<tr>
+<td><code>workers.dev</code> 打不开（超时）</td>
+<td>国内网络对该域名不稳定</td>
+<td>按第十一节绑定自定义域名</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="十六、不想用-GitHub？还有两种更简单的部署方式"><a href="#十六、不想用-GitHub？还有两种更简单的部署方式" class="headerlink" title="十六、不想用 GitHub？还有两种更简单的部署方式"></a>十六、不想用 GitHub？还有两种更简单的部署方式</h2><h3 id="方式-A：一键部署脚本（3-分钟，纯新手推荐）"><a href="#方式-A：一键部署脚本（3-分钟，纯新手推荐）" class="headerlink" title="方式 A：一键部署脚本（3 分钟，纯新手推荐）"></a>方式 A：一键部署脚本（3 分钟，纯新手推荐）</h3><p>如果觉得 GitHub 导入步骤多，可以用官方的一键脚本。只需 <strong>Python 3 + 一个脚本文件</strong>，脚本里已内嵌完整程序，不用装任何依赖包：</p>
+<ol>
+<li>到 <code>python.org/downloads</code> 安装 Python 3，**安装时勾选 “Add Python to PATH”**。</li>
+<li>到 <code>dash.cloudflare.com/profile/api-tokens</code> 创建 Token，选 <strong>Edit Cloudflare Workers</strong> 模板，复制保存（只显示一次）。</li>
+<li>Windows 下把 <code>deploy-oneclick.py</code> 和 <code>一键部署.bat</code> 放同一文件夹，双击 bat，按提示粘贴 Token 回车。macOS &#x2F; Linux 下运行 <code>python deploy-oneclick.py --token 你的Token</code>。</li>
+<li>脚本结束会打印：<strong>网址</strong>、<strong>SEND_TOKEN</strong>、<strong>READ_TOKEN</strong>。这三样保管好。</li>
+</ol>
+<p>重复运行是安全的：同一个名字再跑一次是「升级」，会复用原来的密钥和存储，不会重复建资源，也不会清空你的消息。</p>
+<h3 id="方式-B：在线粘贴单文件"><a href="#方式-B：在线粘贴单文件" class="headerlink" title="方式 B：在线粘贴单文件"></a>方式 B：在线粘贴单文件</h3><p>Workers &amp; Pages → Create Worker → 起名 → Deploy → 点 <strong>Edit code</strong>，把 <code>worker.js</code> 的全部内容粘贴进去覆盖默认代码 → <strong>Save and deploy</strong>。之后同样按第七、八节绑定 KV 和设置密钥。</p>
+<blockquote>
+<p>这种方式不自带 Git 自动部署，每次改代码都要手动粘贴。长期维护还是推荐 GitHub 导入方式。</p>
+</blockquote>
+<hr>
+<h2 id="十七、总结与相关资源"><a href="#十七、总结与相关资源" class="headerlink" title="十七、总结与相关资源"></a>十七、总结与相关资源</h2><p>回顾一下你完成的事：</p>
+<ul>
+<li>✅ 用免费账号部署了一个永久在线的通知服务</li>
+<li>✅ 数据存放在自己的 Cloudflare 账号，不经过第三方</li>
+<li>✅ 网页收件箱 + 企业微信&#x2F;钉钉&#x2F;飞书多渠道分发</li>
+<li>✅ 两把密钥分层保护，轮换密钥随时可换</li>
+</ul>
+<p><strong>相关链接</strong>（仓库地址是公开项目地址，可放心访问）：</p>
+<ul>
+<li>项目仓库：<code>https://github.com/P4x1s/cloudflare-notify</code></li>
+<li>详细部署文档：仓库内的 <code>GITHUB_DEPLOY.md</code></li>
+<li>常见问题排查：仓库内的 <code>TROUBLESHOOTING.md</code></li>
+<li>版本更新记录：仓库的 GitHub Releases 页面</li>
+</ul>
+<blockquote>
+<p>📌 <strong>关于许可</strong>：项目采用 PolyForm Noncommercial 1.0.0 许可，<strong>个人及非营利用途免费</strong>；公司、团体及商业用途需事先取得书面授权，详见仓库内的 <code>COMMERCIAL_LICENSE.md</code>。</p>
+</blockquote>
+<blockquote>
+<p>🔐 <strong>关于脱敏</strong>：本文所有域名均为 <code>example.com</code> 占位符，所有密钥均为尖括号占位或圆点打码，Webhook 均为示意。<strong>请千万不要把真实密钥、Token、Webhook 截图或粘贴到公开的博客、论坛、群里。</strong> 一旦泄露，立即在 Cloudflare 后台轮换密钥、在群机器人设置里重置 Webhook。</p>
+</blockquote>
+<p>如果搭建过程中遇到困难，先对照第十五节的错误表，90% 的问题都能找到答案。祝搭建顺利！</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>P4x1s</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://p4x1s.github.io/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">https://p4x1s.github.io/2026/12/03/Cloudflare-Notify-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2025 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/Cloudflare/"># Cloudflare</a>
+                    
+                        <a href="/tags/Workers/"># Workers</a>
+                    
+                        <a href="/tags/%E6%B6%88%E6%81%AF%E6%8E%A8%E9%80%81/"># 消息推送</a>
+                    
+                        <a href="/tags/%E8%87%AA%E5%BB%BA%E6%9C%8D%E5%8A%A1/"># 自建服务</a>
+                    
+                        <a href="/tags/%E5%B0%8F%E7%99%BD%E6%95%99%E7%A8%8B/"># 小白教程</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/01/28/AI%20attack%20and%20defense%20Gemini%20large%20model%20jailbreak%20prompts/">AI攻击与防御：Gemini大模型越狱提示词</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>© P4x1s | Powered by <a href="https://hexo.io" target="_blank">Hexo</a> & <a href="https://github.com/P4x1s" target="_blank">P4x1s</a></span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
