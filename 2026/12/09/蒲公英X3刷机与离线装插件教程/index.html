@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="CKevens">
+
+
+
+
+
+<title>蒲公英 X3 刷 OpenWrt / ImmortalWrt + 离线装主题与插件完全指南 | CKevens Blog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">CKevens Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">CKevens Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">蒲公英 X3 刷 OpenWrt / ImmortalWrt + 离线装主题与插件完全指南</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">CKevens</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 9, 2026&nbsp;&nbsp;17:35:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/Flashing/">Flashing</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <blockquote>
+<p>本教程全部步骤来自 2026-12-09 在 <strong>蒲公英 X3（板号 HC-WT6503）</strong> 上的真实实操，命令与输出均为实测记录。</p>
+</blockquote>
+<blockquote>
+<p>适用机型：<strong>蒲公英 X3（MediaTek MT7628AN，16MB Flash）</strong>。</p>
+</blockquote>
+<blockquote>
+<p><strong>不适用</strong> 蒲公英 X3A（MT7621）——芯片不同，刷了必砖。</p>
+</blockquote>
+<hr>
+<h2 id="0-先看懂这台机器"><a href="#0-先看懂这台机器" class="headerlink" title="0. 先看懂这台机器"></a>0. 先看懂这台机器</h2><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>板号</td>
+<td>HC-WT6503</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>MediaTek MT7628AN ver:1 eco:2（MIPS 24KEc V5.5）</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>16 MB（16,777,216 字节）</td>
+</tr>
+<tr>
+<td>内存</td>
+<td>约 120 MB</td>
+</tr>
+<tr>
+<td>网口</td>
+<td>5 个百兆口，MT7628 内置交换芯片（swconfig，switch0，port 0–4 + CPU port 6）</td>
+</tr>
+<tr>
+<td>USB</td>
+<td>有 USB 2.0 EHCI 主控（<code>usb1</code>&#x2F;<code>usb2</code>），可挂 U 盘做 extroot</td>
+</tr>
+<tr>
+<td>官方 OpenWrt 支持</td>
+<td><strong>无</strong>。用官方 <strong>OrayBox X1</strong>（同为 ramips&#x2F;mt76x8）的镜像可正常启动</td>
+</tr>
+</tbody></table>
+<p>原厂（蒲公英固件）下的分区表，<code>cat /proc/mtd</code> 实测输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">dev:    size   erasesize  name</span><br><span class="line">mtd0: 00030000 00010000 &quot;u-boot&quot;</span><br><span class="line">mtd1: 00010000 00010000 &quot;kpanic&quot;</span><br><span class="line">mtd2: 00010000 00010000 &quot;factory&quot;</span><br><span class="line">mtd3: 00f90000 00010000 &quot;firmware&quot;</span><br><span class="line">mtd4: 00140000 00010000 &quot;kernel&quot;</span><br><span class="line">mtd5: 00e50000 00010000 &quot;rootfs&quot;</span><br><span class="line">mtd6: 00390000 00010000 &quot;rootfs_data&quot;</span><br><span class="line">mtd7: 00010000 00010000 &quot;bdinfo&quot;</span><br><span class="line">mtd8: 00010000 00010000 &quot;reserve&quot;</span><br></pre></td></tr></table></figure>
+
+<p><code>cat /proc/cpuinfo</code> 关键行：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">system type             : MediaTek MT7628AN ver:1 eco:2</span><br><span class="line">machine                 : HC-WT6503</span><br><span class="line">cpu model               : MIPS 24KEc V5.5</span><br></pre></td></tr></table></figure>
+
+<p><strong>判断依据</strong>：只有 <code>system type</code> 是 MT7628AN、<code>machine</code> 是 HC-WT6503 的才是本文这种 X3。若看到 MT7621，那是 X3A，本教程不适用。</p>
+<hr>
+<h2 id="1-刷机前必须做的事"><a href="#1-刷机前必须做的事" class="headerlink" title="1. 刷机前必须做的事"></a>1. 刷机前必须做的事</h2><h3 id="1-1-准备"><a href="#1-1-准备" class="headerlink" title="1.1 准备"></a>1.1 准备</h3><ul>
+<li>一根网线，电脑<strong>全程有线</strong>连路由器（不要靠 WiFi，刷机中途会断）</li>
+<li>电脑装好 Git Bash（本教程所有命令都在 Git Bash 下执行）</li>
+<li>确认路由器供电稳定，<strong>刷写过程中绝对不能断电</strong></li>
+</ul>
+<h3 id="1-2-先连上原厂-SSH"><a href="#1-2-先连上原厂-SSH" class="headerlink" title="1.2 先连上原厂 SSH"></a>1.2 先连上原厂 SSH</h3><p>原厂固件默认管理地址按蒲公英官方设定（本次是 <code>192.168.1.1</code> 一类的内网地址，用网线直连即可）。登录后第一件事是备份。</p>
+<h3 id="1-3-完整备份原厂分区（最重要）"><a href="#1-3-完整备份原厂分区（最重要）" class="headerlink" title="1.3 完整备份原厂分区（最重要）"></a>1.3 完整备份原厂分区（最重要）</h3><p>在路由器 SSH 里执行：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">dd</span> <span class="keyword">if</span>=/dev/mtd3 of=/tmp/firmware.bin</span><br><span class="line"><span class="built_in">ls</span> -l /tmp/firmware.bin</span><br><span class="line"><span class="built_in">md5sum</span> /tmp/firmware.bin</span><br></pre></td></tr></table></figure>
+
+<p><code>mtd3</code> 就是整个 <code>firmware</code> 分区，大小应为 <strong>16,318,464 字节（0xF90000）</strong>。</p>
+<p>然后在电脑（Git Bash）上把它拉下来：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">scp -O root@192.168.1.1:/tmp/firmware.bin .</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>-O</code> 是必须的：OpenWrt&#x2F;蒲公英固件里没有 <code>sftp-server</code>，不加 <code>-O</code> 会报<br><code>ash: /usr/libexec/sftp-server: not found</code>。</p>
+</blockquote>
+<p>拉下来后<strong>再核对一次 MD5</strong>，两边必须一致：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">md5sum</span> firmware.bin</span><br></pre></td></tr></table></figure>
+
+<p>本次实测备份文件：<code>C:\Users\&lt;你的用户名&gt;\Desktop\firmware.bin</code>，16,318,464 字节 —— 大小正好等于原厂 <code>mtd3</code>，是有效的原始备份。</p>
+<h3 id="1-4-备份建议再冗余一份"><a href="#1-4-备份建议再冗余一份" class="headerlink" title="1.4 备份建议再冗余一份"></a>1.4 备份建议再冗余一份</h3><p>进入 OpenWrt 之后（见第 3 节），建议把 <strong>u-boot &#x2F; kpanic &#x2F; factory &#x2F; firmware</strong> 四个分区都 dump 出来存到电脑：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">dd</span> <span class="keyword">if</span>=/dev/mtd0 of=/tmp/bk-mtd0-uboot.bin</span><br><span class="line"><span class="built_in">dd</span> <span class="keyword">if</span>=/dev/mtd1 of=/tmp/bk-mtd1-kpanic.bin</span><br><span class="line"><span class="built_in">dd</span> <span class="keyword">if</span>=/dev/mtd2 of=/tmp/bk-mtd2-factory.bin</span><br><span class="line"><span class="built_in">dd</span> <span class="keyword">if</span>=/dev/mtd3 of=/tmp/bk-mtd3-firmware.bin</span><br><span class="line"><span class="built_in">ls</span> -l /tmp/bk-*.bin</span><br><span class="line"><span class="built_in">md5sum</span> /tmp/bk-*.bin</span><br></pre></td></tr></table></figure>
+
+<p>电脑侧：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">scp -O root@192.168.1.1:/tmp/bk-mtd*.bin .</span><br><span class="line"><span class="built_in">md5sum</span> bk-mtd*.bin</span><br></pre></td></tr></table></figure>
+
+<p>本次实测 MD5（PC 与路由器两侧一致）：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>大小</th>
+<th>MD5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bk-mtd0-uboot.bin</code></td>
+<td>196,608</td>
+<td><code>748bd26980e9cec50c6d0521bd99bf63</code></td>
+</tr>
+<tr>
+<td><code>bk-mtd1-kpanic.bin</code></td>
+<td>65,536</td>
+<td><code>f9b95483aca3d9032a770e9dbcf8ee20</code></td>
+</tr>
+<tr>
+<td><code>bk-mtd2-factory.bin</code></td>
+<td>65,536</td>
+<td><code>2db14e33d2fc98685af94fa3ab0110c4</code></td>
+</tr>
+<tr>
+<td><code>bk-mtd3-firmware.bin</code></td>
+<td>15,728,640</td>
+<td><code>082d0c400512a57ac165b4a404b9981f</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>警告</strong>：有备份 ≠ 能救砖。恢复依赖 u-boot 的 TFTP&#x2F;Web 恢复模式或串口，这台机器上<strong>没有验证过</strong>。所以刷之前要想清楚。</p>
+</blockquote>
+<hr>
+<h2 id="2-下载固件"><a href="#2-下载固件" class="headerlink" title="2. 下载固件"></a>2. 下载固件</h2><h3 id="2-1-选哪个固件"><a href="#2-1-选哪个固件" class="headerlink" title="2.1 选哪个固件"></a>2.1 选哪个固件</h3><p>X3 没有官方镜像，用 <strong>OrayBox X1</strong>（<code>ramips/mt76x8</code>）的 sysupgrade 镜像，实测可正常启动。</p>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>版本</th>
+<th>镜像大小</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenWrt 官方</td>
+<td>24.10.x</td>
+<td>约 5.7 MB</td>
+<td>最稳，本次首刷用的就是它</td>
+</tr>
+<tr>
+<td>OpenWrt 官方</td>
+<td>25.12.x</td>
+<td>约 6.1 MB</td>
+<td>新内核，apk 包管理</td>
+</tr>
+<tr>
+<td>ImmortalWrt</td>
+<td>25.12.2</td>
+<td>约 8.0 MB</td>
+<td>中文界面 + 国内常用插件，本次最终选择</td>
+</tr>
+</tbody></table>
+<p><strong>绝对不能刷</strong>：</p>
+<ul>
+<li>任何 <strong>X3A &#x2F; MT7621</strong> 固件（例如 <code>fanchmwrt...-ramips-mt7621-jdcloud_re-sp-01b-...bin</code>）</li>
+<li>其他 mt76x8 机型的固件（gl-mt300n-v2、xiaomi_miwifi-nano 等），分区&#x2F;网口&#x2F;LED&#x2F;按键都不匹配</li>
+</ul>
+<h3 id="2-2-OpenWrt-官方下载"><a href="#2-2-OpenWrt-官方下载" class="headerlink" title="2.2 OpenWrt 官方下载"></a>2.2 OpenWrt 官方下载</h3><p>打开固件选择器，型号填 <strong>OrayBox X1</strong>，选版本，点 <strong>SYSUPGRADE</strong>：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/01-openwrt-firmware-selector.png" class="" title="OpenWrt 固件选择器 — OrayBox X1">
+
+<p>页面上的 <code>sha256sum</code> 记下来，下载后必须核对。</p>
+<h3 id="2-3-ImmortalWrt-下载（用国内镜像）"><a href="#2-3-ImmortalWrt-下载（用国内镜像）" class="headerlink" title="2.3 ImmortalWrt 下载（用国内镜像）"></a>2.3 ImmortalWrt 下载（用国内镜像）</h3><p>官方站 <code>downloads.immortalwrt.org</code> 实测只有约 12 KB&#x2F;s，改用南京大学镜像，实测 1.28 MB&#x2F;s：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p C:/Users/&lt;你的用户名&gt;/Downloads/x3-flash</span><br><span class="line"><span class="built_in">cd</span> C:/Users/&lt;你的用户名&gt;/Downloads/x3-flash</span><br><span class="line">curl -sL -O <span class="string">&quot;https://mirror.nju.edu.cn/immortalwrt/releases/25.12.2/targets/ramips/mt76x8/immortalwrt-25.12.2-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>镜像目录里能看到固件、<code>sha256sums</code> 等文件：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/02-immortalwrt-mirror-mt76x8.png" class="" title="ImmortalWrt 镜像目录（南京大学镜像）">
+
+<h3 id="2-4-校验固件（不要跳过）"><a href="#2-4-校验固件（不要跳过）" class="headerlink" title="2.4 校验固件（不要跳过）"></a>2.4 校验固件（不要跳过）</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 本地算一遍</span></span><br><span class="line"><span class="built_in">sha256sum</span> immortalwrt-25.12.2-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin</span><br><span class="line"><span class="comment"># 和官方 sha256sums 比对</span></span><br><span class="line">curl -sL -o sha256sums.official <span class="string">&quot;https://downloads.immortalwrt.org/releases/25.12.2/targets/ramips/mt76x8/sha256sums&quot;</span></span><br><span class="line">grep oraybox_x1 sha256sums.official</span><br></pre></td></tr></table></figure>
+
+<p>本次实测：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">9c3655ec5728d60e96727c0240b92a4b4f6234ae4b0a3ca7897dd2330ff8a4be</span><br></pre></td></tr></table></figure>
+
+<p>必须与 <code>sha256sums</code> 里那一行完全一致，否则重新下载。</p>
+<hr>
+<h2 id="3-第一次刷机：原厂-→-OpenWrt（mtd-write）"><a href="#3-第一次刷机：原厂-→-OpenWrt（mtd-write）" class="headerlink" title="3. 第一次刷机：原厂 → OpenWrt（mtd write）"></a>3. 第一次刷机：原厂 → OpenWrt（mtd write）</h2><p>原厂系统不能跑 <code>sysupgrade</code>，只能用 <code>mtd write</code> 直接写分区。</p>
+<h3 id="3-1-上传固件"><a href="#3-1-上传固件" class="headerlink" title="3.1 上传固件"></a>3.1 上传固件</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">scp -O openwrt-24.10.0-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/</span><br></pre></td></tr></table></figure>
+
+<p>在路由器上确认文件到了：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">ls</span> -l /tmp/openwrt-24.10.0-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-写分区"><a href="#3-2-写分区" class="headerlink" title="3.2 写分区"></a>3.2 写分区</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mtd write /tmp/openwrt-24.10.0-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin firmware</span><br></pre></td></tr></table></figure>
+
+<p>写的是 <strong><code>firmware</code> 分区</strong>（即 mtd3），不要写 <code>kernel</code> 或 <code>rootfs</code>。</p>
+<h3 id="3-3-重启"><a href="#3-3-重启" class="headerlink" title="3.3 重启"></a>3.3 重启</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">reboot</span><br></pre></td></tr></table></figure>
+
+<p>等 1–2 分钟，电脑重新获取 IP，浏览器打开 <code>http://192.168.1.1</code>，默认用户 <code>root</code>、密码为空，<strong>进去第一件事就是设密码</strong>。</p>
+<h3 id="3-4-刷完常见的”获取不到-IP”问题"><a href="#3-4-刷完常见的”获取不到-IP”问题" class="headerlink" title="3.4 刷完常见的”获取不到 IP”问题"></a>3.4 刷完常见的”获取不到 IP”问题</h3><p>本次刷完后电脑拿到的是 <code>169.254.x.x</code>（APIPA），没有网关。<strong>这不是刷坏了</strong>：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">自动配置 IPv4 地址  . . . . . . . . : 169.254.230.191</span><br><span class="line">子网掩码  . . . . . . . . . . . . . : 255.255.0.0</span><br><span class="line">默认网关. . . . . . . . . . . . . . :</span><br></pre></td></tr></table></figure>
+
+<p>原因：OrayBox X1 的设备树只把 <strong>switch port 3</strong> 放进了 VLAN 1（<code>ports: 3 6t</code>），其余口 pvid 都是 0、不属于任何 VLAN。<strong>面板上只有 LAN1 口能出 DHCP</strong>。</p>
+<p>解决办法二选一：</p>
+<ol>
+<li><strong>换网线插到 LAN1 口</strong>（最快，本次就是这么解决的）</li>
+<li>改交换机 VLAN，把其余口也加进 VLAN 1（见第 5 节）</li>
+</ol>
+<hr>
+<h2 id="4-第二次刷机：OpenWrt-→-ImmortalWrt（sysupgrade）"><a href="#4-第二次刷机：OpenWrt-→-ImmortalWrt（sysupgrade）" class="headerlink" title="4. 第二次刷机：OpenWrt → ImmortalWrt（sysupgrade）"></a>4. 第二次刷机：OpenWrt → ImmortalWrt（sysupgrade）</h2><p>已经能进 OpenWrt 之后，**不要再用 <code>mtd write</code>**，改用 <code>sysupgrade</code>。</p>
+<h3 id="4-1-备份当前分区"><a href="#4-1-备份当前分区" class="headerlink" title="4.1 备份当前分区"></a>4.1 备份当前分区</h3><p>按 1.4 节把 mtd0–mtd3 dump 出来存到电脑（这是刷之前那版系统的保险）。</p>
+<h3 id="4-2-上传并校验"><a href="#4-2-上传并校验" class="headerlink" title="4.2 上传并校验"></a>4.2 上传并校验</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">scp -O immortalwrt-25.12.2-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/</span><br><span class="line">ssh root@192.168.1.1 <span class="string">&quot;ls -l /tmp/immortalwrt-*.bin; sha256sum /tmp/immortalwrt-*.bin; df -h /tmp | tail -1&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>路由器侧的 sha256 必须和电脑侧一致。</p>
+<h3 id="4-3-执行升级（不保留配置）"><a href="#4-3-执行升级（不保留配置）" class="headerlink" title="4.3 执行升级（不保留配置）"></a>4.3 执行升级（不保留配置）</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ssh root@192.168.1.1 <span class="string">&quot;sysupgrade -n /tmp/immortalwrt-25.12.2-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin&quot;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>-n</code> &#x3D; 不保留配置（25.12 是跨大版本，网络模型有变化，干净刷最稳）</li>
+<li>出现 <code>Command failed: ubus call system sysupgrade ... (Connection failed)</code> 是<strong>正常现象</strong>，表示路由器已经开始重启、SSH 断开</li>
+<li>路由器上没有 <code>nohup</code>，直接前台跑即可</li>
+<li>等 2–3 分钟，重新 <code>ssh root@192.168.1.1</code></li>
+</ul>
+<h3 id="4-4-刷完确认"><a href="#4-4-刷完确认" class="headerlink" title="4.4 刷完确认"></a>4.4 刷完确认</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> /etc/openwrt_release | <span class="built_in">head</span> -3</span><br><span class="line">free -m</span><br><span class="line"><span class="built_in">df</span> -h /overlay</span><br></pre></td></tr></table></figure>
+
+<p>本次实测：</p>
+<ul>
+<li>ImmortalWrt 25.12.2 r38135-0c4cd0f9920a（ramips&#x2F;mt76x8，mipsel_24kc）</li>
+<li>内存 120 MB</li>
+<li><code>/overlay</code> 7.4 MB，可写空间约 6.2 MB</li>
+<li>WiFi 自动起来了：SSID <code>ImmortalWrt</code>，2.4G HT20 信道 1，国家码 CN，<strong>默认无加密</strong>（自己进 LuCI 加密码）</li>
+</ul>
+<hr>
+<h2 id="5-网口配置：让-5-个口都能用-配-WAN"><a href="#5-网口配置：让-5-个口都能用-配-WAN" class="headerlink" title="5. 网口配置：让 5 个口都能用 + 配 WAN"></a>5. 网口配置：让 5 个口都能用 + 配 WAN</h2><h3 id="5-1-面板口-↔-switch-port-对应关系（实测）"><a href="#5-1-面板口-↔-switch-port-对应关系（实测）" class="headerlink" title="5.1 面板口 ↔ switch port 对应关系（实测）"></a>5.1 面板口 ↔ switch port 对应关系（实测）</h3><table>
+<thead>
+<tr>
+<th>面板口</th>
+<th>switch port</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>LAN1</strong></td>
+<td>port 3</td>
+</tr>
+<tr>
+<td><strong>WAN</strong></td>
+<td>port 4</td>
+</tr>
+<tr>
+<td>其余 LAN 口</td>
+<td>port 0 &#x2F; 1 &#x2F; 2</td>
+</tr>
+</tbody></table>
+<p>确认方法：插上网线后读链路状态</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">swconfig dev switch0 show | grep <span class="string">&#x27;link:&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>哪个 port 变成 <code>link:up</code>，就是刚插的那个口。</p>
+<h3 id="5-2-四个-LAN-口全开-面板-WAN-口当-WAN"><a href="#5-2-四个-LAN-口全开-面板-WAN-口当-WAN" class="headerlink" title="5.2 四个 LAN 口全开 + 面板 WAN 口当 WAN"></a>5.2 四个 LAN 口全开 + 面板 WAN 口当 WAN</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># LAN：port 0/1/2/3 进 VLAN 1</span></span><br><span class="line">uci <span class="built_in">set</span> network.@switch_vlan[0].ports=<span class="string">&#x27;0 1 2 3 6t&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># WAN：port 4 单独进 VLAN 2</span></span><br><span class="line">uci add network switch_vlan</span><br><span class="line">uci <span class="built_in">set</span> network.@switch_vlan[1].device=<span class="string">&#x27;switch0&#x27;</span></span><br><span class="line">uci <span class="built_in">set</span> network.@switch_vlan[1].vlan=<span class="string">&#x27;2&#x27;</span></span><br><span class="line">uci <span class="built_in">set</span> network.@switch_vlan[1].ports=<span class="string">&#x27;4 6t&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># WAN / WAN6 接口走 eth0.2，DHCP</span></span><br><span class="line">uci <span class="built_in">set</span> network.wan=interface</span><br><span class="line">uci <span class="built_in">set</span> network.wan.device=<span class="string">&#x27;eth0.2&#x27;</span></span><br><span class="line">uci <span class="built_in">set</span> network.wan.proto=<span class="string">&#x27;dhcp&#x27;</span></span><br><span class="line">uci <span class="built_in">set</span> network.wan6=interface</span><br><span class="line">uci <span class="built_in">set</span> network.wan6.device=<span class="string">&#x27;eth0.2&#x27;</span></span><br><span class="line">uci <span class="built_in">set</span> network.wan6.proto=<span class="string">&#x27;dhcpv6&#x27;</span></span><br><span class="line"></span><br><span class="line">uci commit network</span><br><span class="line">/etc/init.d/network restart</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>6t</code> 里的 <code>t</code> 表示 CPU 口（port 6）带 VLAN tag，这是 MT7628 内置交换芯片接 CPU 的标准写法。<br>防火墙的 <code>wan</code> 区域（masq）和 <code>lan → wan</code> 转发是镜像自带的，配好 VLAN 后插上网线就能上网。</p>
+</blockquote>
+<h3 id="5-3-检查"><a href="#5-3-检查" class="headerlink" title="5.3 检查"></a>5.3 检查</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">swconfig dev switch0 show | grep -A2 <span class="string">&#x27;VLAN&#x27;</span></span><br><span class="line">ip addr show br-lan | grep <span class="string">&#x27;inet &#x27;</span></span><br><span class="line">ip route</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="6-离线安装主题（Argon）完整步骤"><a href="#6-离线安装主题（Argon）完整步骤" class="headerlink" title="6. 离线安装主题（Argon）完整步骤"></a>6. 离线安装主题（Argon）完整步骤</h2><p>路由器没有外网时，<code>apk</code> <strong>不会去解析软件源索引</strong>，它只认「已安装的包」+「你手动喂给它的本地文件」。所以离线装包 &#x3D; <strong>把整条依赖链一次性凑齐</strong>。</p>
+<h3 id="6-1-先修好软件源（以后插上网线就能直接用）"><a href="#6-1-先修好软件源（以后插上网线就能直接用）" class="headerlink" title="6.1 先修好软件源（以后插上网线就能直接用）"></a>6.1 先修好软件源（以后插上网线就能直接用）</h3><p>ImmortalWrt 25.12 用 <strong>apk</strong>，源文件在 <code>/etc/apk/repositories.d/distfeeds.list</code>（<strong>不是</strong> <code>/etc/apk/repositories</code>）。</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cp</span> /etc/apk/repositories.d/distfeeds.list /etc/apk/repositories.d/distfeeds.list.bak</span><br><span class="line">sed -i <span class="string">&quot;s#https://mirrors.vsean.net/openwrt#https://mirror.nju.edu.cn/immortalwrt#g&quot;</span> \</span><br><span class="line">  /etc/apk/repositories.d/distfeeds.list</span><br><span class="line"><span class="built_in">cat</span> /etc/apk/repositories.d/distfeeds.list</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-2-找包：镜像站的目录列表直接当”包搜索引擎”用"><a href="#6-2-找包：镜像站的目录列表直接当”包搜索引擎”用" class="headerlink" title="6.2 找包：镜像站的目录列表直接当”包搜索引擎”用"></a>6.2 找包：镜像站的目录列表直接当”包搜索引擎”用</h3><p>包按源分目录存放，浏览器直接打开就能看：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/03-nju-package-feeds.png" class="" title="ImmortalWrt 软件源目录结构">
+
+<ul>
+<li><code>base/</code> —— 基础库（libpcre2、libncurses6、terminfo、ca-bundle…）</li>
+<li><code>luci/</code> —— LuCI 界面类（luci-app-*、luci-i18n-*、luci-theme-*）</li>
+<li><code>packages/</code> —— 应用程序（adblock、tailscale、smartdns、sing-box…）</li>
+<li><code>targets/ramips/mt76x8/packages/</code> —— <strong>本机型专属包</strong>（<code>librt</code> 只在这里有！）</li>
+<li><code>targets/ramips/mt76x8/kmods/&lt;内核版本&gt;/</code> —— 内核模块（kmod-tun 等）</li>
+</ul>
+<p>LuCI 源长这样：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/04-nju-luci-feed.png" class="" title="LuCI 软件源列表">
+
+<h3 id="6-3-下载-Argon-主题"><a href="#6-3-下载-Argon-主题" class="headerlink" title="6.3 下载 Argon 主题"></a>6.3 下载 Argon 主题</h3><p>Argon 不在官方源里，从 GitHub Release 下载：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/05-argon-github-releases.png" class="" title="luci-theme-argon Release 页">
+
+<p>本次用的是 <code>luci-theme-argon-3.2.1-r1.apk</code>（306,239 字节，sha256 <code>7e3752958ebf40cbde24ebfc7a32a8fcee8c78fb32c34b7f1e68d6cfaab7e32c</code>）。</p>
+<p>Release 页的 Assets 里能看到这个 apk 和它的 sha256，<strong>下载前先对一下 sha256</strong>：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/07-argon-release-assets.png" class="" title="Argon Release 的 Assets 列表">
+
+<blockquote>
+<p>注意区分：<code>_all.ipk</code> 是给老版本 opkg 用的；25.12 是 apk 包管理，**必须下 <code>.apk</code>**。<br>另外 <code>luci-app-argon-config-*.apk</code> 是主题的设置面板（可选），<code>luci-theme-argon-*.apk</code> 才是主题本体。</p>
+</blockquote>
+<h3 id="6-4-凑齐依赖（关键）"><a href="#6-4-凑齐依赖（关键）" class="headerlink" title="6.4 凑齐依赖（关键）"></a>6.4 凑齐依赖（关键）</h3><p>第一次直接装会报错：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ERROR: unable to select packages:</span><br><span class="line">  coreutils, coreutils-timeout, flock, wget-ssl (no such package)</span><br></pre></td></tr></table></figure>
+
+<p>补上这 4 个后又报：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">ERROR: unable to select packages:</span><br><span class="line">  librt (no such package):</span><br><span class="line">    required by: flock-2.41.5-r1[librt], coreutils-timeout-9.9-r2[librt], wget-ssl-1.25.0-r3[librt]</span><br><span class="line">  libpcre2 (no such package):</span><br><span class="line">    required by: wget-ssl-1.25.0-r3[libpcre2]</span><br></pre></td></tr></table></figure>
+
+<p>最终需要下载的完整清单：</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>来自哪个源</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>luci-theme-argon-3.2.1-r1.apk</code></td>
+<td>GitHub Release</td>
+<td>主题本体</td>
+</tr>
+<tr>
+<td><code>flock-2.41.5-r1.apk</code></td>
+<td>packages</td>
+<td></td>
+</tr>
+<tr>
+<td><code>coreutils-9.9-r2.apk</code></td>
+<td>packages</td>
+<td>只有 758 字节，是<strong>元包</strong></td>
+</tr>
+<tr>
+<td><code>coreutils-timeout-9.9-r2.apk</code></td>
+<td>packages</td>
+<td>真正的 timeout 子包</td>
+</tr>
+<tr>
+<td><code>wget-ssl-1.25.0-r3.apk</code></td>
+<td>packages</td>
+<td></td>
+</tr>
+<tr>
+<td><code>libpcre2-10.47-r1.apk</code></td>
+<td><strong>base</strong></td>
+<td>wget-ssl 依赖</td>
+</tr>
+<tr>
+<td><code>librt-1.2.5-r5.apk</code></td>
+<td><strong>targets&#x2F;ramips&#x2F;mt76x8&#x2F;packages</strong></td>
+<td>base 和 packages 里都搜不到</td>
+</tr>
+</tbody></table>
+<p>下载地址形如：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">base=<span class="string">&quot;https://mirror.nju.edu.cn/immortalwrt/releases/25.12.2&quot;</span></span><br><span class="line">curl -sL -O <span class="string">&quot;<span class="variable">$base</span>/packages/mipsel_24kc/base/libpcre2-10.47-r1.apk&quot;</span></span><br><span class="line">curl -sL -O <span class="string">&quot;<span class="variable">$base</span>/targets/ramips/mt76x8/packages/librt-1.2.5-r5.apk&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="6-5-上传并一次性安装"><a href="#6-5-上传并一次性安装" class="headerlink" title="6.5 上传并一次性安装"></a>6.5 上传并一次性安装</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">scp -O *.apk root@192.168.1.1:/tmp/</span><br><span class="line">ssh root@192.168.1.1 <span class="string">&quot;apk add --allow-untrusted \</span></span><br><span class="line"><span class="string">  /tmp/librt-1.2.5-r5.apk /tmp/libpcre2-10.47-r1.apk \</span></span><br><span class="line"><span class="string">  /tmp/flock-2.41.5-r1.apk /tmp/coreutils-timeout-9.9-r2.apk \</span></span><br><span class="line"><span class="string">  /tmp/wget-ssl-1.25.0-r3.apk /tmp/coreutils-9.9-r2.apk \</span></span><br><span class="line"><span class="string">  /tmp/luci-theme-argon-3.2.1-r1.apk&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>成功输出：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">(1/7) Installing coreutils (9.9-r2)</span><br><span class="line">(2/7) Installing librt (1.2.5-r5)</span><br><span class="line">(3/7) Installing coreutils-timeout (9.9-r2)</span><br><span class="line">(4/7) Installing flock (2.41.5-r1)</span><br><span class="line">(5/7) Installing libpcre2 (10.47-r1)</span><br><span class="line">(6/7) Installing wget-ssl (1.25.0-r3)</span><br><span class="line">(7/7) Installing luci-theme-argon (3.2.1-r1)</span><br><span class="line">OK: 18.4 MiB in 176 packages</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>安装过程中那一堆 <code>wget: exited with error 4</code> &#x2F; <code>unexpected end of file</code> 是 apk 在尝试连源（没网），<strong>可以忽略</strong>，不影响本地安装。</p>
+</blockquote>
+<h3 id="6-6-激活主题"><a href="#6-6-激活主题" class="headerlink" title="6.6 激活主题"></a>6.6 激活主题</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">uci <span class="built_in">set</span> luci.main.mediaurlbase=<span class="string">&#x27;/luci-static/argon&#x27;</span></span><br><span class="line">uci commit luci</span><br><span class="line"><span class="built_in">rm</span> -rf /tmp/luci-modulecache/* /tmp/luci-indexcache/*</span><br></pre></td></tr></table></figure>
+
+<p>验证（电脑侧）：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -s http://192.168.1.1/cgi-bin/luci/ | grep -o <span class="string">&#x27;luci-static/argon[^&quot;]*&#x27;</span> | <span class="built_in">head</span></span><br><span class="line">curl -s -o /dev/null -w <span class="string">&quot;%&#123;http_code&#125;\n&quot;</span> http://192.168.1.1/luci-static/argon/css/base.css</span><br></pre></td></tr></table></figure>
+
+<p>看到一堆 <code>luci-static/argon/...</code> 且 CSS 返回 <code>200</code> 就说明生效了。刷新浏览器即可看到新登录页。</p>
+<blockquote>
+<p>LuCI 26.x 是 <strong>ucode 模板</strong>：模板在 <code>/usr/share/ucode/luci/template/themes/argon/</code>，静态资源在 <code>/www/luci-static/argon/</code>。<strong>没有</strong> <code>/usr/share/luci/themes/</code> 这个目录，别按老教程找。</p>
+</blockquote>
+<hr>
+<h2 id="7-离线安装插件（以-adblock-去广告为例）"><a href="#7-离线安装插件（以-adblock-去广告为例）" class="headerlink" title="7. 离线安装插件（以 adblock 去广告为例）"></a>7. 离线安装插件（以 adblock 去广告为例）</h2><h3 id="7-1-下载"><a href="#7-1-下载" class="headerlink" title="7.1 下载"></a>7.1 下载</h3><p><code>packages</code> 源里按字母序排列，<code>adblock</code> 就在 <code>acpid</code> 后面：</p>
+<img src="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/06-nju-packages-feed.png" class="" title="packages 源中的 adblock">
+
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">base=<span class="string">&quot;https://mirror.nju.edu.cn/immortalwrt/releases/25.12.2&quot;</span></span><br><span class="line">curl -sL -O <span class="string">&quot;<span class="variable">$base</span>/packages/mipsel_24kc/packages/adblock-4.5.9-r5.apk&quot;</span></span><br><span class="line">curl -sL -O <span class="string">&quot;<span class="variable">$base</span>/packages/mipsel_24kc/luci/luci-app-adblock-4.5.9-r2.apk&quot;</span></span><br><span class="line">curl -sL -O <span class="string">&quot;<span class="variable">$base</span>/packages/mipsel_24kc/luci/luci-i18n-adblock-zh-cn-26.298.29275~c84adb9.apk&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="7-2-一路补依赖（真实报错顺序）"><a href="#7-2-一路补依赖（真实报错顺序）" class="headerlink" title="7.2 一路补依赖（真实报错顺序）"></a>7.2 一路补依赖（真实报错顺序）</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"># 第 1 次</span><br><span class="line">ERROR: unable to select packages:</span><br><span class="line">  coreutils-sort (no such package): required by: adblock-4.5.9-r5[coreutils-sort]</span><br><span class="line">  gawk (no such package): required by: adblock-4.5.9-r5[gawk]</span><br><span class="line"></span><br><span class="line"># 第 2 次（补了 coreutils-sort + gawk）</span><br><span class="line">ERROR: unable to select packages:</span><br><span class="line">  libncursesw6 (no such package): required by: gawk-5.3.2-r1[libncursesw6]</span><br><span class="line">  libreadline8 (no such package): required by: gawk-5.3.2-r1[libreadline8]</span><br><span class="line"></span><br><span class="line"># 第 3 次（补了 libncurses6 + libreadline8）</span><br><span class="line">ERROR: unable to select packages:</span><br><span class="line">  terminfo (no such package): required by: libncurses6-6.4-r3[terminfo]</span><br></pre></td></tr></table></figure>
+
+<p>所以完整依赖链是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">adblock</span><br><span class="line">├── coreutils-sort        (packages)</span><br><span class="line">├── gawk                  (packages)</span><br><span class="line">│   ├── libncurses6       (base)   ← 提供 libncursesw6</span><br><span class="line">│   │   └── terminfo      (base)</span><br><span class="line">│   └── libreadline8      (base)</span><br><span class="line">└── （已有）dnsmasq-full</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-3-安装"><a href="#7-3-安装" class="headerlink" title="7.3 安装"></a>7.3 安装</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">scp -O adblock-4.5.9-r5.apk luci-app-adblock-4.5.9-r2.apk \</span><br><span class="line">      luci-i18n-adblock-zh-cn-*.apk coreutils-sort-9.9-r2.apk gawk-5.3.2-r1.apk \</span><br><span class="line">      libncurses6-6.4-r3.apk libreadline8-8.3-r1.apk terminfo-6.4-r3.apk \</span><br><span class="line">      root@192.168.1.1:/tmp/</span><br><span class="line"></span><br><span class="line">ssh root@192.168.1.1 <span class="string">&quot;apk add --allow-untrusted \</span></span><br><span class="line"><span class="string">  /tmp/terminfo-6.4-r3.apk /tmp/libncurses6-6.4-r3.apk /tmp/libreadline8-8.3-r1.apk \</span></span><br><span class="line"><span class="string">  /tmp/coreutils-sort-9.9-r2.apk /tmp/gawk-5.3.2-r1.apk \</span></span><br><span class="line"><span class="string">  /tmp/adblock-4.5.9-r5.apk /tmp/luci-app-adblock-4.5.9-r2.apk \</span></span><br><span class="line"><span class="string">  /tmp/luci-i18n-adblock-zh-cn-26.298.29275~c84adb9.apk&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="7-4-启用"><a href="#7-4-启用" class="headerlink" title="7.4 启用"></a>7.4 启用</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">/etc/init.d/adblock <span class="built_in">enable</span></span><br><span class="line">uci show adblock | <span class="built_in">head</span>        <span class="comment"># adb_enabled 默认就是 1</span></span><br></pre></td></tr></table></figure>
+
+<p>LuCI 菜单位置：<strong>服务 → Adblock</strong>。</p>
+<blockquote>
+<p>注意：adblock 是靠<strong>联网下载黑名单</strong>工作的。路由器没外网时能装上、菜单能打开，但拉不到规则，等插上 WAN 网线后才会真正生效。</p>
+</blockquote>
+<h3 id="7-5-通用套路（换成别的插件也一样）"><a href="#7-5-通用套路（换成别的插件也一样）" class="headerlink" title="7.5 通用套路（换成别的插件也一样）"></a>7.5 通用套路（换成别的插件也一样）</h3><ol>
+<li><code>apk add --allow-untrusted /tmp/xxx.apk</code> → 看 <code>ERROR: unable to select packages</code> 报缺什么</li>
+<li>去镜像站对应目录找同名 <code>.apk</code>（注意可能在 <code>targets/.../packages/</code> 里）</li>
+<li><code>scp -O</code> 传上去，<strong>和主包写在同一条 <code>apk add</code> 命令里</strong></li>
+<li>重复直到不再报错</li>
+</ol>
+<p>想提前看完整依赖列表，可以先传上去做<strong>模拟安装</strong>：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">apk add -s --allow-untrusted /tmp/xxx.apk</span><br></pre></td></tr></table></figure>
+
+<p><code>-s</code>（<code>--simulate</code>）不会真的装，只列依赖 —— 离线凑包时非常好用。</p>
+<hr>
+<h2 id="8-16MB-Flash-装不下的大件-解决办法"><a href="#8-16MB-Flash-装不下的大件-解决办法" class="headerlink" title="8. 16MB Flash 装不下的大件 &amp; 解决办法"></a>8. 16MB Flash 装不下的大件 &amp; 解决办法</h2><h3 id="8-1-实测容量"><a href="#8-1-实测容量" class="headerlink" title="8.1 实测容量"></a>8.1 实测容量</h3><p><code>/overlay</code> 总共只有 <strong>7.4 MB</strong>，装完 Argon + adblock 后剩 <strong>5.4 MB</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>包</th>
+<th>apk 体积</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>luci-theme-argon</code></td>
+<td>0.3 MB</td>
+<td>✅ 已装</td>
+</tr>
+<tr>
+<td><code>adblock</code> + <code>luci-app-adblock</code></td>
+<td>约 0.06 MB</td>
+<td>✅ 已装</td>
+</tr>
+<tr>
+<td><code>tailscale-1.104.1</code></td>
+<td>10.5 MB</td>
+<td>❌ 装不下</td>
+</tr>
+<tr>
+<td><code>luci-app-openclash-0.48.002</code></td>
+<td>8.3 MB</td>
+<td>❌ 装不下</td>
+</tr>
+<tr>
+<td><code>adguardhome</code></td>
+<td>11.5 MB</td>
+<td>❌ 装不下</td>
+</tr>
+<tr>
+<td><code>sing-box-tiny</code></td>
+<td>9.1 MB</td>
+<td>❌ 装不下</td>
+</tr>
+</tbody></table>
+<p>OpenClash 还要额外拉 <strong>mihomo&#x2F;clash 内核（10–20 MB）</strong>，并且还缺这一堆依赖：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">bash, curl, ip-full, kmod-inet-diag, kmod-nft-tproxy,</span><br><span class="line">kmod-tun, luci-compat, ruby, ruby-yaml, unzip</span><br></pre></td></tr></table></figure>
+
+<p>Tailscale 缺 <code>kmod-tun</code>，LuCI 前端 <code>luci-app-tailscale-community</code> 缺 <code>ip</code>。</p>
+<h3 id="8-2-唯一出路：U-盘-extroot"><a href="#8-2-唯一出路：U-盘-extroot" class="headerlink" title="8.2 唯一出路：U 盘 extroot"></a>8.2 唯一出路：U 盘 extroot</h3><p>这台板子有 USB 2.0 EHCI 主控，<code>kmod-usb-core</code> &#x2F; <code>kmod-usb2</code> &#x2F; <code>block-mount</code> 已经在了，还缺 <code>kmod-usb-storage</code> &#x2F; <code>kmod-fs-ext4</code> &#x2F; <code>e2fsprogs</code>。</p>
+<p><strong>下面的步骤本机尚未实操验证</strong>，属于标准 extroot 流程，供插上 U 盘后参考：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1) 插上 U 盘，确认块设备</span></span><br><span class="line">block info                      <span class="comment"># 应该能看到 /dev/sda1 之类</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2) 格式化并挂载</span></span><br><span class="line">mkfs.ext4 /dev/sda1</span><br><span class="line"><span class="built_in">mkdir</span> -p /mnt/usb</span><br><span class="line">mount /dev/sda1 /mnt/usb</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3) 把现有 overlay 内容搬过去</span></span><br><span class="line"><span class="built_in">cp</span> -a /overlay/. /mnt/usb/</span><br><span class="line"><span class="built_in">sync</span></span><br><span class="line">umount /mnt/usb</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4) 配置 fstab 让它成为 overlay</span></span><br><span class="line">block detect &gt; /etc/config/fstab</span><br><span class="line">uci <span class="built_in">set</span> fstab.@mount[0].target=<span class="string">&#x27;/overlay&#x27;</span></span><br><span class="line">uci <span class="built_in">set</span> fstab.@mount[0].enabled=<span class="string">&#x27;1&#x27;</span></span><br><span class="line">uci commit fstab</span><br><span class="line">reboot</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5) 重启后确认</span></span><br><span class="line"><span class="built_in">df</span> -h /overlay                  <span class="comment"># 容量应该变成 U 盘大小</span></span><br></pre></td></tr></table></figure>
+
+<p>之后 Tailscale &#x2F; OpenClash &#x2F; AdGuard Home 就能随便装了。</p>
+<h3 id="8-3-另一条路：Image-Builder-把包打进固件"><a href="#8-3-另一条路：Image-Builder-把包打进固件" class="headerlink" title="8.3 另一条路：Image Builder 把包打进固件"></a>8.3 另一条路：Image Builder 把包打进固件</h3><p>不想插 U 盘的话，用 ImmortalWrt 的 Image Builder 在电脑上编译一个自带插件的固件（包进只读的 squashfs，压缩率高，能塞更多），再 <code>sysupgrade</code> 刷进去。缺点是每次改插件都要重新编译 + 重刷。</p>
+<hr>
+<h2 id="9-常见问题速查"><a href="#9-常见问题速查" class="headerlink" title="9. 常见问题速查"></a>9. 常见问题速查</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 &#x2F; 处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>刷完电脑拿到 <code>169.254.x.x</code></td>
+<td>正常，只有面板 <strong>LAN1</strong>（port 3）在 VLAN 1；换口或改 VLAN</td>
+</tr>
+<tr>
+<td><code>ash: /usr/libexec/sftp-server: not found</code></td>
+<td><code>scp</code> 要加 <code>-O</code></td>
+</tr>
+<tr>
+<td><code>nohup: not found</code></td>
+<td>路由器是 busybox，没有 nohup，直接前台跑</td>
+</tr>
+<tr>
+<td><code>REMOTE HOST IDENTIFICATION HAS CHANGED</code></td>
+<td>重刷固件后 host key 变了：<code>ssh-keygen -R 192.168.1.1</code></td>
+</tr>
+<tr>
+<td><code>apk add</code> 报 <code>no such package</code></td>
+<td>没网时 apk 不解析源索引，必须手动把所有依赖喂给它</td>
+</tr>
+<tr>
+<td><code>apk add</code> 报 <code>librt (no such package)</code></td>
+<td><code>librt</code> 只在 <code>targets/ramips/mt76x8/packages/</code> 里</td>
+</tr>
+<tr>
+<td>Git Bash 里 <code>ipconfig /all</code> 报错</td>
+<td>MSYS 路径转换问题，写成 <code>ipconfig -all</code></td>
+</tr>
+<tr>
+<td>中文输出乱码</td>
+<td>管道加 <code>| iconv -f gbk -t utf-8</code></td>
+</tr>
+<tr>
+<td>SSH 密码登录不方便（无 sshpass&#x2F;plink）</td>
+<td>用 <code>DISPLAY=:0 SSH_ASKPASS=&lt;脚本&gt; SSH_ASKPASS_REQUIRE=force</code></td>
+</tr>
+<tr>
+<td>apk 包无法解包 &#x2F; 搜内容</td>
+<td>apk 包是 ADB 二进制（<code>ADBd</code> 魔数、已压缩），不能 <code>tar</code> 解，也不能 <code>grep</code>&#x2F;<code>strings</code></td>
+</tr>
+<tr>
+<td><code>coreutils</code> 只有 758 字节</td>
+<td>它是元包，真正要装的是 <code>coreutils-*</code> 子包（源里有 104 个）</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="10-回退-救砖"><a href="#10-回退-救砖" class="headerlink" title="10. 回退 &#x2F; 救砖"></a>10. 回退 &#x2F; 救砖</h2><h3 id="10-1-刷回原厂"><a href="#10-1-刷回原厂" class="headerlink" title="10.1 刷回原厂"></a>10.1 刷回原厂</h3><p>把 1.3 节备份的 <code>firmware.bin</code>（16,318,464 字节）传回路由器：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">scp -O firmware.bin root@192.168.1.1:/tmp/</span><br><span class="line">ssh root@192.168.1.1 <span class="string">&quot;mtd write /tmp/firmware.bin firmware &amp;&amp; reboot&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="10-2-刷回官方-OpenWrt"><a href="#10-2-刷回官方-OpenWrt" class="headerlink" title="10.2 刷回官方 OpenWrt"></a>10.2 刷回官方 OpenWrt</h3><p>桌面&#x2F;下载目录里备着的官方镜像都可以直接用 <code>sysupgrade</code> 刷：</p>
+<ul>
+<li><code>openwrt-24.10.0-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin</code>（5,701,927 字节）</li>
+<li><code>openwrt-25.12.5-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin</code>（6,095,109 字节）</li>
+</ul>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">scp -O openwrt-25.12.5-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/</span><br><span class="line">ssh root@192.168.1.1 <span class="string">&quot;sysupgrade -n /tmp/openwrt-25.12.5-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="10-3-重要提醒"><a href="#10-3-重要提醒" class="headerlink" title="10.3 重要提醒"></a>10.3 重要提醒</h3><ul>
+<li><strong>有备份 ≠ 能救砖</strong>。这台机器的 u-boot 恢复模式（TFTP &#x2F; Web &#x2F; 串口）<strong>没有验证过</strong>。</li>
+<li>蒲公英官方那个 <code>oraybox-x3-3251-5.7.1-sysupgrade-develop-flash-V1.0_20230316.bin</code>（13,107,204 字节）是官方升级包，<strong>不是</strong> <code>dd</code> 出来的原始分区备份，两者不能互相替代。</li>
+</ul>
+<hr>
+<h2 id="11-本次实操文件清单"><a href="#11-本次实操文件清单" class="headerlink" title="11. 本次实操文件清单"></a>11. 本次实操文件清单</h2><p><code>C:\Users\&lt;你的用户名&gt;\Downloads\x3-flash\</code></p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bk-mtd0-uboot.bin</code> … <code>bk-mtd3-firmware.bin</code></td>
+<td>刷 ImmortalWrt 之前那版 OpenWrt 的分区备份（MD5 已核对）</td>
+</tr>
+<tr>
+<td><code>immortalwrt-25.12.2-ramips-mt76x8-oraybox_x1-squashfs-sysupgrade.bin</code></td>
+<td>刷入的固件（7,995,659 字节）</td>
+</tr>
+<tr>
+<td><code>luci-theme-argon-3.2.1-r1.apk</code></td>
+<td>Argon 主题</td>
+</tr>
+<tr>
+<td><code>librt-1.2.5-r5.apk</code> &#x2F; <code>libpcre2-10.47-r1.apk</code></td>
+<td>Argon 的隐藏依赖</td>
+</tr>
+<tr>
+<td><code>flock</code> &#x2F; <code>coreutils</code> &#x2F; <code>coreutils-timeout</code> &#x2F; <code>wget-ssl</code></td>
+<td>Argon 依赖</td>
+</tr>
+<tr>
+<td><code>adblock-4.5.9-r5.apk</code> &#x2F; <code>luci-app-adblock-4.5.9-r2.apk</code> &#x2F; <code>luci-i18n-adblock-zh-cn-*.apk</code></td>
+<td>去广告</td>
+</tr>
+<tr>
+<td><code>coreutils-sort</code> &#x2F; <code>gawk</code> &#x2F; <code>libncurses6</code> &#x2F; <code>libreadline8</code> &#x2F; <code>terminfo</code></td>
+<td>adblock 依赖链</td>
+</tr>
+<tr>
+<td><code>tailscale-1.104.1-r1.apk</code> &#x2F; <code>luci-app-openclash-0.48.002.apk</code></td>
+<td>已下载但装不下（等 extroot）</td>
+</tr>
+</tbody></table>
+<p><code>C:\Users\&lt;你的用户名&gt;\Desktop\firmware.bin</code> —— <strong>原厂固件原始备份，16,318,464 字节，妥善保存</strong>。</p>
+<hr>
+<h2 id="12-当前系统状态（2026-12-09）"><a href="#12-当前系统状态（2026-12-09）" class="headerlink" title="12. 当前系统状态（2026-12-09）"></a>12. 当前系统状态（2026-12-09）</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">系统      ImmortalWrt 25.12.2 r38135-0c4cd0f9920a (ramips/mt76x8, mipsel_24kc)</span><br><span class="line">内存      120 MB</span><br><span class="line">overlay   7.4 MB，已用 1.9 MB，剩 5.4 MB</span><br><span class="line">管理地址  192.168.1.1</span><br><span class="line">LAN       br-lan 192.168.1.1/24，switch port 0 1 2 3 → VLAN 1</span><br><span class="line">WAN       eth0.2 (switch port 4 → VLAN 2)，DHCP，**当前未插线，无外网**</span><br><span class="line">无线      radio0 2.4G HT20 信道 1 国家码 CN，SSID ImmortalWrt（未加密，需自己设密码）</span><br><span class="line">主题      Argon 3.2.1</span><br><span class="line">插件      adblock 4.5.9（已 enable，拉黑名单需外网）</span><br><span class="line">软件源    mirror.nju.edu.cn/immortalwrt</span><br></pre></td></tr></table></figure>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>CKevens</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://ckevens.github.io/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/">https://ckevens.github.io/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2025 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/%E5%B0%8F%E7%99%BD%E6%95%99%E7%A8%8B/"># 小白教程</a>
+                    
+                        <a href="/tags/OpenWrt/"># OpenWrt</a>
+                    
+                        <a href="/tags/ImmortalWrt/"># ImmortalWrt</a>
+                    
+                        <a href="/tags/%E8%92%B2%E5%85%AC%E8%8B%B1X3/"># 蒲公英X3</a>
+                    
+                        <a href="/tags/%E5%88%B7%E6%9C%BA/"># 刷机</a>
+                    
+                        <a href="/tags/%E7%A6%BB%E7%BA%BF%E5%AE%89%E8%A3%85/"># 离线安装</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/12/03/SendFileToTV-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">手机扫码就把文件传到电视：SFTT 局域网文件传输图文搭建指南</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>Powered By <a href="https://github.com/CKevens/CKevens.github.io" target="_blank" rel="noopener">CKevens</a> © 2026&nbsp;&nbsp;&nbsp;This site is set up on GitHub with Hexo.</span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
