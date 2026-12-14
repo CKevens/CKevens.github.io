@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="CKevens">
+
+
+
+
+
+<title>NewsNow 自定义改造完全指南：换源、改栏目、修失效源，把热榜站改成你想要的样子 | CKevens Blog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">CKevens Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">CKevens Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">NewsNow 自定义改造完全指南：换源、改栏目、修失效源，把热榜站改成你想要的样子</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">CKevens</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 14, 2026&nbsp;&nbsp;12:30:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/MyProject/">MyProject</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <blockquote>
+<p>一句话介绍：NewsNow 是知名的开源热榜聚合项目，用 Cloudflare Pages 部署后就是一个属于你自己的「今日热榜」网站。本文把它的<strong>新闻源增删、栏目重构、失效源修复</strong>三件最常做的事一次讲透，全部基于真实实操，照着做即可。</p>
+</blockquote>
+<p>本文面向已经把 NewsNow 部署到 Cloudflare Pages、但不知道「怎么改版面和内容」的新手。每一步都写清楚<strong>改哪个文件、为什么这么改、怎么验证</strong>，并把实操中踩过的坑一并列出。</p>
+<blockquote>
+<p>📦 <strong>项目地址（本文改造的仓库）</strong>：<a target="_blank" rel="noopener" href="https://github.com/CKevens/newsnow">https://github.com/CKevens/newsnow</a><br>📖 <strong>上游开源项目</strong>：<a target="_blank" rel="noopener" href="https://github.com/ourongxing/newsnow">https://github.com/ourongxing/newsnow</a></p>
+</blockquote>
+<blockquote>
+<p>⚠️ 数据安全约定：文中的域名、令牌、账号均为<strong>占位符</strong>（如 <code>news.example.com</code>、<code>ghp_xxxxxxxxxxxx</code>），请替换成你自己的值。<strong>GitHub Token 一旦在对话或公开场合泄露，请立即到 GitHub 设置里撤销并重新生成。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一、先搞懂：这个站为什么不能在-Cloudflare-后台「改配置」"><a href="#一、先搞懂：这个站为什么不能在-Cloudflare-后台「改配置」" class="headerlink" title="一、先搞懂：这个站为什么不能在 Cloudflare 后台「改配置」"></a>一、先搞懂：这个站为什么不能在 Cloudflare 后台「改配置」</h2><p>NewsNow 是一个标准的 <strong>React + Vite + UnoCSS 前端 + Nitro 后端</strong>项目，部署在 Cloudflare Pages（配 D1 数据库）。它是<strong>源码驱动</strong>的——你在 Cloudflare 后台找不到任何「改标题 &#x2F; 换栏目 &#x2F; 增删新闻源」的开关。</p>
+<p>任何版面或内容的改动，流程都一样：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">改 GitHub 仓库里的源码  →  git push  →  Cloudflare Pages 自动构建  →  线上生效（约 1–2 分钟）</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/01-%E6%94%B9%E9%80%A0%E6%80%BB%E6%B5%81%E7%A8%8B.png" class="" title="改造总流程：改源码到线上生效">
+
+<p>所以先确认一件事：你的 Cloudflare Pages 是<strong>绑定 GitHub 仓库自动构建</strong>的（绝大多数人都是）。如果是，你只需要改 GitHub 仓库、推送提交，剩下的 Cloudflare 会自动完成，不用手动点部署。</p>
+<hr>
+<h2 id="二、「改新闻源」有两层含义，先分清再动手"><a href="#二、「改新闻源」有两层含义，先分清再动手" class="headerlink" title="二、「改新闻源」有两层含义，先分清再动手"></a>二、「改新闻源」有两层含义，先分清再动手</h2><p>这是最容易白忙的地方。NewsNow 的「新闻源」分两层，改法完全不同：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>效果范围</th>
+<th>要不要改代码</th>
+<th>适合场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>第一层：星标定制</strong></td>
+<td>只影响你自己这台设备</td>
+<td>❌ 不用</td>
+<td>我只是自己不想看某些源</td>
+</tr>
+<tr>
+<td><strong>第二层：改源码默认源</strong></td>
+<td>所有访客都看不到 &#x2F; 看得到</td>
+<td>✅ 要改</td>
+<td>我想让网站默认就展示这些源</td>
+</tr>
+</tbody></table>
+<h3 id="2-1-第一层：网页上点星标，零改动立即生效"><a href="#2-1-第一层：网页上点星标，零改动立即生效" class="headerlink" title="2.1 第一层：网页上点星标，零改动立即生效"></a>2.1 第一层：网页上点星标，零改动立即生效</h3><p>这是 NewsNow 内置的功能：点顶部「更多」或按 <code>Ctrl + K</code> → 只给你想要的源点亮星标 → 回到首页。</p>
+<ul>
+<li>数据存在浏览器本地（<code>localStorage</code>），<strong>只影响你这台设备</strong>；</li>
+<li>如果登录了 GitHub 账号，配置会同步到后台，换设备也在；</li>
+<li>⚠️ 坑点：点亮星标后一定停留<strong>首页</strong>。不要去点「最热 &#x2F; 实时 &#x2F; 更新」——那几个栏目的源是系统写死的，星标管不了。</li>
+</ul>
+<h3 id="2-2-第二层：让所有访客看到，必须改源码"><a href="#2-2-第二层：让所有访客看到，必须改源码" class="headerlink" title="2.2 第二层：让所有访客看到，必须改源码"></a>2.2 第二层：让所有访客看到，必须改源码</h3><p>如果目标是「让所有访客默认就看不到某些源」，就要动源码了。这里有一个<strong>必须先讲清的机制</strong>。</p>
+<img src="/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/02-%E4%B8%A4%E5%B1%82%E5%AE%9A%E5%88%B6%E5%AF%B9%E6%AF%94.png" class="" title="两层定制机制对比">
+
+<hr>
+<h2 id="三、源码改哪里：一张对照表-一个核心原则"><a href="#三、源码改哪里：一张对照表-一个核心原则" class="headerlink" title="三、源码改哪里：一张对照表 + 一个核心原则"></a>三、源码改哪里：一张对照表 + 一个核心原则</h2><h3 id="3-1-想改的东西-→-对应文件"><a href="#3-1-想改的东西-→-对应文件" class="headerlink" title="3.1 想改的东西 → 对应文件"></a>3.1 想改的东西 → 对应文件</h3><table>
+<thead>
+<tr>
+<th>你想改的东西</th>
+<th>对应文件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>浏览器标题、SEO、OG 卡片、统计代码</td>
+<td><code>index.html</code></td>
+<td><code>&lt;title&gt;</code>、description、<code>og:*</code></td>
+</tr>
+<tr>
+<td>站点 Logo 文字、版本角标</td>
+<td><code>src/components/header/index.tsx</code></td>
+<td>「News &#x2F; Now」写死在 JSX 里</td>
+</tr>
+<tr>
+<td>顶部导航项（关注 &#x2F; 最热 &#x2F; 实时等）</td>
+<td><code>src/components/navbar.tsx</code> + <code>shared/metadata.ts</code></td>
+<td>前者控制显示哪些，后者控制栏目名称</td>
+</tr>
+<tr>
+<td>页脚版权文字</td>
+<td><code>src/components/footer.tsx</code></td>
+<td>取自 <code>package.json</code> 的 author</td>
+</tr>
+<tr>
+<td>主题色（默认红色）</td>
+<td><code>uno.config.ts</code></td>
+<td><code>theme.colors.primary = theme.colors.red</code> 这一行</td>
+</tr>
+<tr>
+<td>图标、favicon、分享图</td>
+<td><code>public/</code> 目录</td>
+<td>直接替换同名文件</td>
+</tr>
+<tr>
+<td><strong>新闻源和栏目归属</strong></td>
+<td><strong><code>shared/pre-sources.ts</code></strong> + <code>server/sources/*.ts</code></td>
+<td>增删源要同时改这两处（详见下文）</td>
+</tr>
+</tbody></table>
+<h3 id="3-2-核心原则：sources-json-是生成物，千万别手改"><a href="#3-2-核心原则：sources-json-是生成物，千万别手改" class="headerlink" title="3.2 核心原则：sources.json 是生成物，千万别手改"></a>3.2 核心原则：<code>sources.json</code> 是生成物，千万别手改</h3><p>这是实操中反复踩的坑，单独强调：</p>
+<blockquote>
+<p><strong><code>shared/sources.json</code> 是自动生成的，直接改它会在下次构建时被覆盖，等于白改。</strong></p>
+</blockquote>
+<p>真正的链路是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">shared/pre-sources.ts（源定义总表，真正要改这里）</span><br><span class="line">        │</span><br><span class="line">        ├── pnpm presource（生成命令）</span><br><span class="line">        │        ↓</span><br><span class="line">        ├── sources.json / pinyin.json / updated-sources.ts / public/icons/  ← 全是生成物</span><br><span class="line">        │</span><br><span class="line">        └── server/sources/&lt;源id&gt;.ts（抓取脚本，新增源时也要建）</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/03-%E6%BA%90%E9%85%8D%E7%BD%AE%E9%93%BE%E8%B7%AF.png" class="" title="源配置文件关系图">
+
+<p>在 <code>pre-sources.ts</code> 里，每个源是一条定义，关键字段含义：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+<th>改法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>column</code></td>
+<td>归入哪个栏目</td>
+<td>改它&#x3D;换栏目</td>
+</tr>
+<tr>
+<td><code>type: &quot;hottest&quot;</code></td>
+<td>进「最热」聚合</td>
+<td>删这行&#x3D;不再进最热</td>
+</tr>
+<tr>
+<td><code>disable: true</code></td>
+<td>全环境禁用该源</td>
+<td>加上&#x3D;全站不显示</td>
+</tr>
+<tr>
+<td><code>disable: &quot;cf&quot;</code></td>
+<td>只在 Cloudflare 环境禁用</td>
+<td>加上&#x3D;本地还能用、线上不显示</td>
+</tr>
+</tbody></table>
+<p><strong>标准改法</strong>：在 <code>pre-sources.ts</code> 删源条目 &#x2F; 改 <code>column</code> &#x2F; 加 <code>disable</code> → 跑 <code>pnpm presource</code> 重新生成 → <code>pnpm dev</code> 本地验证 → <code>git push</code> 上线。</p>
+<hr>
+<h2 id="四、实战一：增删新闻源（含三个必踩的坑）"><a href="#四、实战一：增删新闻源（含三个必踩的坑）" class="headerlink" title="四、实战一：增删新闻源（含三个必踩的坑）"></a>四、实战一：增删新闻源（含三个必踩的坑）</h2><h3 id="4-1-删除不想要的源"><a href="#4-1-删除不想要的源" class="headerlink" title="4.1 删除不想要的源"></a>4.1 删除不想要的源</h3><p>在 <code>shared/pre-sources.ts</code> 里找到对应源的定义块，整段删除即可。抓取脚本 <code>server/sources/&lt;源id&gt;.ts</code> 可以保留在仓库里不被调用，也可以一并删除（彻底删更干净）。</p>
+<h3 id="4-2-新增新闻源：三个文件必须一起提交"><a href="#4-2-新增新闻源：三个文件必须一起提交" class="headerlink" title="4.2 新增新闻源：三个文件必须一起提交"></a>4.2 新增新闻源：三个文件必须一起提交</h3><p>这是最关键的坑。实操中我一开始「只改 <code>pre-sources.ts</code>」，结果线上直接报错。原因是：</p>
+<blockquote>
+<p>后端 <code>getters.ts</code> 通过 glob 自动发现 <code>server/sources/</code> 下的脚本。<strong>新增的源如果没有对应的抓取脚本，就会注册失败、构建报错。</strong></p>
+</blockquote>
+<p>所以新增一个源，要同时准备：</p>
+<ol>
+<li><code>shared/pre-sources.ts</code>：加源定义（含 <code>column</code>、<code>color</code>、<code>home</code> 等）；</li>
+<li><code>server/sources/&lt;源id&gt;.ts</code>：写抓取逻辑（RSS 最简单，DOM 抓取其次）；</li>
+<li><code>public/icons/&lt;源id&gt;.png</code>：图标（可选，没有会显示默认图）。</li>
+</ol>
+<blockquote>
+<p>⚠️ <strong>第二个坑：源 ID（即脚本文件名）绝对不能以数字开头。</strong> 例如 <code>52pojie.ts</code> 会导致 glob 插件生成 <code>export * as 52pojie</code> 这样的非法标识符，nitro 构建直接 <code>Syntax error</code>，Cloudflare Pages 部署失败。改用字母开头的 ID（如 <code>wuaipoji</code>），并同步修改 pre-sources 的 key 和图标文件名。</p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>第三个坑：改完要端到端确认。</strong> 「push 成功」不等于「线上更新」。要看 Cloudflare Pages 的构建状态是 success，并打开线上站点确认新源出现、旧源消失。</p>
+</blockquote>
+<h3 id="4-3-抓取脚本怎么写"><a href="#4-3-抓取脚本怎么写" class="headerlink" title="4.3 抓取脚本怎么写"></a>4.3 抓取脚本怎么写</h3><p>优先找目标站点的 RSS，用 <code>defineSource</code> 解析，代码量最小。没有 RSS 再退回 DOM 抓取。一个典型结构：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; defineSource &#125; <span class="keyword">from</span> <span class="string">&#x27;../utils&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> <span class="title function_">defineSource</span>(<span class="title function_">async</span> () =&gt; &#123;</span><br><span class="line">  <span class="comment">// 1. 请求目标接口 / RSS</span></span><br><span class="line">  <span class="comment">// 2. 解析出标题、链接、时间</span></span><br><span class="line">  <span class="comment">// 3. 返回数组：[&#123; id, title, url, pubDate &#125;, ...]</span></span><br><span class="line">&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>写好后可以先在本地用真实页面数据跑一遍，确认能提取到 20 条左右再提交。</p>
+<hr>
+<h2 id="五、实战二：栏目重构（新闻-资源-影视-全部）"><a href="#五、实战二：栏目重构（新闻-资源-影视-全部）" class="headerlink" title="五、实战二：栏目重构（新闻 &#x2F; 资源 &#x2F; 影视 &#x2F; 全部）"></a>五、实战二：栏目重构（新闻 &#x2F; 资源 &#x2F; 影视 &#x2F; 全部）</h2><p>NewsNow 原版的顶部导航是「关注 &#x2F; 最热 &#x2F; 实时 &#x2F; 更新」这类<strong>固定栏目</strong>，而「国内 &#x2F; 科技 &#x2F; 财经」等是<strong>隐藏栏目</strong>，只能在搜索栏里切换。要把「新闻 &#x2F; 资源 &#x2F; 影视」做成顶部可点击切换的栏目，需要理解栏目系统。</p>
+<h3 id="5-1-栏目系统的三个关键点"><a href="#5-1-栏目系统的三个关键点" class="headerlink" title="5.1 栏目系统的三个关键点"></a>5.1 栏目系统的三个关键点</h3><ol>
+<li><code>shared/metadata.ts</code> 里的 <code>columns</code> 定义栏目，<code>fixedColumnIds</code> 决定哪些出现在顶部导航，路由 <code>/c/$column</code> 只接受固定栏目；</li>
+<li>每个源用 <code>column</code> 字段归属栏目；</li>
+<li><code>focus</code>（关注）栏目同时承载<strong>星标收藏数据、云同步、拖拽逻辑</strong>，不能物理删除，否则星标按钮和同步会崩。</li>
+</ol>
+<img src="/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/04-%E6%A0%8F%E7%9B%AE%E9%87%8D%E6%9E%84%E5%AF%B9%E6%AF%94.png" class="" title="栏目重构前后对比">
+
+<h3 id="5-2-改造方案与改动文件"><a href="#5-2-改造方案与改动文件" class="headerlink" title="5.2 改造方案与改动文件"></a>5.2 改造方案与改动文件</h3><p>方案：保留 <code>focus</code> 作为内部隐藏栏目（不显示在导航），新增 <code>all</code>（全部＝所有源），把顶部可见栏目收敛为 <code>全部 → 新闻 → 资源 → 影视</code>。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>shared/metadata.ts</code></td>
+<td>新增 <code>all</code>；删除 <code>hottest/realtime/updated</code>；新增 <code>navColumnIds</code> 控制导航顺序；<code>focus</code> 保留为内部栏目</td>
+</tr>
+<tr>
+<td><code>src/components/navbar.tsx</code></td>
+<td>去掉「更多」按钮，改用 <code>navColumnIds</code> 按顺序渲染</td>
+</tr>
+<tr>
+<td><code>src/routes/index.tsx</code></td>
+<td>首页固定进入「全部」栏目</td>
+</tr>
+<tr>
+<td><code>src/atoms/index.ts</code></td>
+<td>默认栏目由 <code>focus</code> 改为 <code>all</code></td>
+</tr>
+<tr>
+<td><code>shared/pre-sources.ts</code></td>
+<td>所有源按性质重新归入 <code>news / resource / video</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 两个设计决策：<br>① <strong><code>focus</code> 隐藏而非删除</strong>——保住星标与同步功能，顺带让栏目顺序固定不可拖动，正好满足「按顺序排列」；<br>② <strong>搜索未受影响</strong>——「更多」按钮只是搜索入口之一，<code>Ctrl + K</code> 和全局搜索框仍然可用。</p>
+</blockquote>
+<h3 id="5-3-类型约束：别漏改-column-类型"><a href="#5-3-类型约束：别漏改-column-类型" class="headerlink" title="5.3 类型约束：别漏改 column 类型"></a>5.3 类型约束：别漏改 <code>column</code> 类型</h3><p>实操踩过一个类型坑：源的 <code>column</code> 字段类型是 <code>HiddenColumnID</code>。把新栏目加入 <code>fixedColumnIds</code> 后，必须把类型放宽为 <code>ColumnID</code>，否则 TypeScript 构建失败。<code>shared/types.ts</code> 也要一起改。</p>
+<p>改完后务必<strong>本地跑一次完整构建</strong>（<code>pnpm presource &amp;&amp; pnpm build</code>），确认 EXIT 0 再推送——不要只 push 然后祈祷 Cloudflare 构建通过。</p>
+<hr>
+<h2 id="六、实战三：修复失效源（最能体现排查思路的一节）"><a href="#六、实战三：修复失效源（最能体现排查思路的一节）" class="headerlink" title="六、实战三：修复失效源（最能体现排查思路的一节）"></a>六、实战三：修复失效源（最能体现排查思路的一节）</h2><p>有些源「点开一直转圈 &#x2F; 0 条 &#x2F; 500」，原因各不相同，不能一刀切。实操中我把 5 个问题源逐个排查，最终全部定位并修复，这里把<strong>排查方法论</strong>讲清楚。</p>
+<img src="/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/05-%E5%A4%B1%E6%95%88%E6%BA%90%E6%8E%92%E6%9F%A5%E6%B5%81%E7%A8%8B.png" class="" title="失效源排查决策流程">
+
+<h3 id="6-1-第一步：分清是「代码问题」还是「环境问题」"><a href="#6-1-第一步：分清是「代码问题」还是「环境问题」" class="headerlink" title="6.1 第一步：分清是「代码问题」还是「环境问题」"></a>6.1 第一步：分清是「代码问题」还是「环境问题」</h3><p>判断方法：<strong>同一个接口，在你的电脑（沙箱）直连能拿到数据，但 Cloudflare 边缘拿不到</strong>——这是环境问题（CF 出口 IP 被目标站拦截），不是脚本 bug。反过来，两边都拿不到，多半是接口废弃了。</p>
+<h3 id="6-2-三类根因与对应解法"><a href="#6-2-三类根因与对应解法" class="headerlink" title="6.2 三类根因与对应解法"></a>6.2 三类根因与对应解法</h3><p><strong>A. 接口废弃 → 换官方新接口</strong></p>
+<p>以某门户新闻为例，旧接口所有频道都只返回同一条多年前的旧数据。解法：搜索该站当前在用的热榜接口（如移动端 API），换上去即可。</p>
+<p>⚠️ 隐藏坑：新接口返回 <code>Content-Type: text/plain</code>，ofetch 不会自动解析 JSON，导致解析出 0 条。<strong>解法：加 <code>responseType: &quot;text&quot;</code> + 手动 <code>JSON.parse</code>。</strong></p>
+<p><strong>B. 需要登录态 → 走匿名 Cookie</strong></p>
+<p>以某股票热榜为例，热门话题接口强制登录（返回错误码）。解法：换成「热门股票」接口，它只需要匿名 cookie。用项目里现成的 <code>$fetch.raw(...).headers.getSetCookie()</code> 范式从首页响应里取出 <code>xq_a_token</code>，再带上请求即可。</p>
+<p><strong>C. CF 出口 IP 被拦截 → 找 CF 可达的中转</strong></p>
+<p>这是最难的一类：目标站对 Cloudflare 出口 IP 返回 403 &#x2F; 520 挑战页，代码层面无法绕过。解法有两条：</p>
+<ol>
+<li><strong>换数据源</strong>：找同一个站点的其他公开接口，或 RSSHub 的对应路由（RSSHub 在服务端抓取，CF 可以访问 RSSHub）；</li>
+<li><strong>中转代理</strong>：利用 CF 边缘可访问的第三方服务，如 <strong>Feedly 公开 streams API</strong>（有缓存）、<strong>Google 翻译代理</strong>（<code>translate.goog</code> 系列，从自己服务器抓目标页）。</li>
+</ol>
+<p>实操中，正是靠这几招，把此前判定「站点侧封锁、代码无解」的 3 个源全部修好了：</p>
+<table>
+<thead>
+<tr>
+<th>源</th>
+<th>根因</th>
+<th>修复后的上游</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>某 36Kr 类快讯</td>
+<td>CF 出口被 challenge</td>
+<td>RSSHub 的 <code>newsflashes</code> &#x2F; <code>hot-list</code> 路由</td>
+</tr>
+<tr>
+<td>某海外技术论坛</td>
+<td>DNS 劫持 + WAF 403</td>
+<td>Feedly 公开 streams API</td>
+</tr>
+<tr>
+<td>国内某论坛</td>
+<td>源站返回 520</td>
+<td>Google 翻译代理 + Feedly 缓存兜底</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 关键排查手法：把候选上游写进<strong>临时探针脚本</strong>，部署到 CF 后从 <code>/api/s?id=&lt;源id&gt;</code> 读回真实响应（长度、前缀、条数），据此判断 CF 边缘到底拿到了什么。这比在沙箱里猜要准得多。用完后记得用正式脚本覆盖这些诊断提交。</p>
+</blockquote>
+<p><strong>D. 少数确实修不了的</strong>：某些需要登录 &#x2F; JS 渲染 &#x2F; 付费 API 的源（如某 red book 探索页），公共接口都要付费 key，这种只能如实标注，或用 <code>disable: &quot;cf&quot;</code> 从界面隐藏，避免显示空卡片。</p>
+<hr>
+<h2 id="七、上线与验证：把「push-成功」变成「真的生效」"><a href="#七、上线与验证：把「push-成功」变成「真的生效」" class="headerlink" title="七、上线与验证：把「push 成功」变成「真的生效」"></a>七、上线与验证：把「push 成功」变成「真的生效」</h2><p>这是贯穿全程的纪律。每次改动都按两层验证：</p>
+<p><strong>第一层：本地验证</strong></p>
+<ul>
+<li><code>pnpm install</code> → <code>pnpm dev</code> 本地看效果；</li>
+<li><code>pnpm presource</code> 重新生成派生文件；</li>
+<li><code>pnpm build</code> 确认完整构建 EXIT 0（尤其改了类型 &#x2F; 栏目时）。</li>
+</ul>
+<p><strong>第二层：线上验证</strong></p>
+<ol>
+<li>推送后查 Cloudflare Pages 的 <strong>check-runs</strong> 状态必须是 <code>success</code>（注意：Cloudflare Pages 不是 GitHub Pages，<code>pages/builds</code> API 不适用）；</li>
+<li>打开线上站点，看 JS bundle 里是否出现新栏目 &#x2F; 新源的特征串；</li>
+<li>逐个调用线上 <code>/api/s?id=&lt;源id&gt;</code> 抽查代表性源，确认有真实数据返回（20–30 条）；</li>
+<li>刷新首页，肉眼确认版面。</li>
+</ol>
+<blockquote>
+<p>⚠️ 「我 push 了」≠「线上更新了」。Cloudflare Pages 构建有 1–2 分钟延迟，且可能失败。务必端到端确认，不要只看 git 提交成功就收工。</p>
+</blockquote>
+<hr>
+<h2 id="八、常见问题速查表"><a href="#八、常见问题速查表" class="headerlink" title="八、常见问题速查表"></a>八、常见问题速查表</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 &#x2F; 处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>改了 <code>sources.json</code> 没效果</td>
+<td>它是生成物，会被覆盖；改 <code>pre-sources.ts</code> 后跑 <code>pnpm presource</code></td>
+</tr>
+<tr>
+<td>新增源后线上报错</td>
+<td>缺抓取脚本；<code>server/sources/</code> 要有对应文件</td>
+</tr>
+<tr>
+<td>构建报 <code>Syntax error</code> &#x2F; 非法标识符</td>
+<td>源 ID 以数字开头（如 <code>52pojie</code>）；改字母开头</td>
+</tr>
+<tr>
+<td>星标改了没反应</td>
+<td>星标只管「关注」栏目；「最热&#x2F;实时&#x2F;更新」是写死的</td>
+</tr>
+<tr>
+<td>某源一直转圈 &#x2F; 0 条</td>
+<td>先分清代码问题还是 CF 出口被拦；见第六节</td>
+</tr>
+<tr>
+<td>接口返回 0 条但状态码 200</td>
+<td>可能是 <code>Content-Type</code> 问题；加 <code>responseType:&quot;text&quot;</code> 手动解析</td>
+</tr>
+<tr>
+<td>push 了但线上没变化</td>
+<td>查 check-runs 构建状态，等 1–2 分钟，清浏览器缓存</td>
+</tr>
+<tr>
+<td>想删「关注」栏目结果星标崩了</td>
+<td><code>focus</code> 承载星标&#x2F;同步，只能隐藏不能删</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="九、小结"><a href="#九、小结" class="headerlink" title="九、小结"></a>九、小结</h2><p>NewsNow 的自定义改造，本质是三件事：</p>
+<ol>
+<li><strong>换源</strong>：改 <code>pre-sources.ts</code> + 抓取脚本 + 图标，新增源要有脚本、ID 别用数字开头；</li>
+<li><strong>改栏目</strong>：理解 <code>columns</code> &#x2F; <code>fixedColumnIds</code> &#x2F; <code>focus</code> 三者关系，<code>focus</code> 隐藏不删；</li>
+<li><strong>修源</strong>：先分清代码问题还是 CF 出口被拦，再针对性换接口、走 Cookie、找中转。</li>
+</ol>
+<p>贯穿全程的一句话：<strong>改对文件 + 本地构建验证 + 线上端到端确认</strong>。掌握这三步，你就能把一个开源热榜站改造成完全符合自己口味的专属信息门户。</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>CKevens</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://ckevens.github.io/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/">https://ckevens.github.io/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2025 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/%E5%B0%8F%E7%99%BD%E6%95%99%E7%A8%8B/"># 小白教程</a>
+                    
+                        <a href="/tags/NewsNow/"># NewsNow</a>
+                    
+                        <a href="/tags/Cloudflare-Pages/"># Cloudflare Pages</a>
+                    
+                        <a href="/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/"># 开源项目</a>
+                    
+                        <a href="/tags/%E5%89%8D%E7%AB%AF%E6%94%B9%E9%80%A0/"># 前端改造</a>
+                    
+                        <a href="/tags/%E6%96%B0%E9%97%BB%E8%81%9A%E5%90%88/"># 新闻聚合</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/12/09/%E8%92%B2%E5%85%AC%E8%8B%B1X3%E5%88%B7%E6%9C%BA%E4%B8%8E%E7%A6%BB%E7%BA%BF%E8%A3%85%E6%8F%92%E4%BB%B6%E6%95%99%E7%A8%8B/">蒲公英 X3 刷 OpenWrt / ImmortalWrt + 离线装主题与插件完全指南</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>Powered By <a href="https://github.com/CKevens/CKevens.github.io" target="_blank" rel="noopener">CKevens</a> © 2026&nbsp;&nbsp;&nbsp;This site is set up on GitHub with Hexo.</span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
