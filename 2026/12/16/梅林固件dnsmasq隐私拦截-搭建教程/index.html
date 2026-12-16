@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <meta name="author" content="CKevens">
+
+
+
+
+
+<title>用梅林固件的 dnsmasq 拦截手机隐私上传：从原理到部署完全指南 | CKevens Blog</title>
+
+
+
+    <link rel="icon" href="/favicon.ico">
+
+
+
+
+    <!-- stylesheets list from _config.yml -->
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+
+
+
+    <!-- scripts list from _config.yml -->
+    
+    <script src="/js/script.js"></script>
+    
+    <script src="/js/tocbot.min.js"></script>
+    
+
+
+
+    
+    
+        
+    
+
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+    <script>
+        // this function is used to check current theme before page loaded.
+        (() => {
+            const pagebody = document.getElementsByTagName('body')[0]
+
+            function setTheme(status) {
+
+                if (status === 'dark') {
+                    window.sessionStorage.theme = 'dark'
+                    pagebody.classList.add('dark-theme');
+
+                } else if (status === 'light') {
+                    window.sessionStorage.theme = 'light'
+                    pagebody.classList.remove('dark-theme');
+                }
+            };
+
+            setTheme(window.sessionStorage.theme)
+        })();
+    </script>
+
+    <div class="wrapper">
+        <header>
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-header header-logo"><a href="/">CKevens Blog</a></div>
+            <div class="menu navbar-right">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+                
+                <input id="switch_default" type="checkbox" class="switch_default">
+                <label for="switch_default" class="toggleBtn"></label>
+            </div>
+        </div>
+    </nav>
+
+    
+    <nav class="navbar-mobile" id="nav-mobile">
+        <div class="container">
+            <div class="navbar-header">
+                <div>
+                    <a href="/">CKevens Blog</a><a id="mobile-toggle-theme">·&nbsp;Light</a>
+                </div>
+                <div class="menu-toggle" onclick="mobileBtn()">
+                    <svg class="menu-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="currentColor" d="M4.5 17.27q-.213 0-.356-.145T4 16.768t.144-.356t.356-.143h15q.213 0 .356.144q.144.144.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.144T4 11.999t.144-.356t.356-.143h15q.213 0 .356.144t.144.357t-.144.356t-.356.143zm0-4.77q-.213 0-.356-.143Q4 7.443 4 7.23t.144-.356t.356-.143h15q.213 0 .356.144T20 7.23t-.144.356t-.356.144z"/></svg>
+                    <svg class="close-icon" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Material Symbols Light by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="m12 12.708l-5.246 5.246q-.14.14-.344.15t-.364-.15t-.16-.354t.16-.354L11.292 12L6.046 6.754q-.14-.14-.15-.344t.15-.364t.354-.16t.354.16L12 11.292l5.246-5.246q.14-.14.345-.15q.203-.01.363.15t.16.354t-.16.354L12.708 12l5.246 5.246q.14.14.15.345q.01.203-.15.363t-.354.16t-.354-.16z"/></svg>
+                </div>
+            </div>
+            <div class="menu" id="mobile-menu">
+                
+                <a class="menu-item" href="/archives">Posts</a>
+                
+                <a class="menu-item" href="/category">Categories</a>
+                
+                <a class="menu-item" href="/about">About</a>
+                
+            </div>
+        </div>
+    </nav>
+
+</header>
+<script>
+    var mobileBtn = function f() {
+        var toggleMenu = document.getElementsByClassName("menu-toggle")[0];
+        var mobileMenu = document.getElementById("mobile-menu");
+        if (toggleMenu.classList.contains("active")) {
+            toggleMenu.classList.remove("active")
+            mobileMenu.classList.remove("active")
+        } else {
+            toggleMenu.classList.add("active")
+            mobileMenu.classList.add("active")
+        }
+    }
+</script>
+            <div class="main">
+                <div class="container">
+    
+    
+        <div class="post-toc">
+    <div class="tocbot-list">
+    </div>
+    <div class="tocbot-list-menu">
+        <a class="tocbot-toc-expand" onclick="expand_toc()">Expand all</a>
+        <a onclick="go_top()">Back to top</a>
+        <a onclick="go_bottom()">Go to bottom</a>
+    </div>
+</div>
+
+<script>
+    var tocbot_timer;
+    var DEPTH_MAX = 6; // 为 6 时展开所有
+    var tocbot_default_config = {
+        tocSelector: '.tocbot-list',
+        contentSelector: '.post-content',
+        headingSelector: 'h1, h2, h3, h4, h5',
+        orderedList: false,
+        scrollSmooth: true,
+        onClick: extend_click,
+    };
+
+    function extend_click() {
+        clearTimeout(tocbot_timer);
+        tocbot_timer = setTimeout(function() {
+            tocbot.refresh(obj_merge(tocbot_default_config, {
+                hasInnerContainers: true
+            }));
+        }, 420); // 这个值是由 tocbot 源码里定义的 scrollSmoothDuration 得来的
+    }
+
+    document.ready(function() {
+        tocbot.init(obj_merge(tocbot_default_config, {
+            collapseDepth: 1
+        }));
+    });
+
+    function expand_toc() {
+        var b = document.querySelector('.tocbot-toc-expand');
+        var expanded = b.getAttribute('data-expanded');
+        expanded ? b.removeAttribute('data-expanded') : b.setAttribute('data-expanded', true);
+        tocbot.refresh(obj_merge(tocbot_default_config, {
+            collapseDepth: expanded ? 1 : DEPTH_MAX
+        }));
+        b.innerText = expanded ? 'Expand all' : 'Collapse all';
+    }
+
+    function go_top() {
+        window.scrollTo(0, 0);
+    }
+
+    function go_bottom() {
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function obj_merge(target, source) {
+        for (var item in source) {
+            if (source.hasOwnProperty(item)) {
+                target[item] = source[item];
+            }
+        }
+        return target;
+    }
+</script>
+    
+
+    
+    <article class="post-wrap">
+        <header class="post-header">
+            <h1 class="post-title">用梅林固件的 dnsmasq 拦截手机隐私上传：从原理到部署完全指南</h1>
+            
+                <div class="post-meta">
+                    
+                        Author: <a itemprop="author" rel="author" href="/">CKevens</a>
+                    
+
+                    
+                        <span class="post-time">
+                        Date: <a href="#">December 16, 2026&nbsp;&nbsp;16:00:00</a>
+                        </span>
+                    
+                    
+                        <span class="post-category">
+                    Category:
+                            
+                                <a href="/categories/MyProject/">MyProject</a>
+                            
+                        </span>
+                    
+                </div>
+            
+        </header>
+
+        <div class="post-content">
+            <blockquote>
+<p>一句话介绍：在梅林固件路由器上做一处 DNS 配置，就能让家里所有手机、电脑对<strong>隐私上传和广告域名</strong>的请求在本地被拦下来——不装 App、不改手机、全屋设备自动生效。</p>
+</blockquote>
+<p>本文面向家里用华硕梅林固件（Asuswrt-Merlin）、想从网络源头挡住手机App偷偷上传隐私数据的新手。重点讲清<strong>「为什么 dnsmasq 能拦截」这个原理</strong>和<strong>「一步步怎么配」</strong>，照着做即可。所有配置均基于真实整理过程，可直接使用文末提供的成品文件。</p>
+<blockquote>
+<p>⚠️ 效果边界先说清：这是<strong>基于 DNS 的域名拦截</strong>，挡的是「设备向某个已知追踪&#x2F;广告域名发起解析」这一环。它挡不住 IP 直连、挡不住客户端自己开了加密 DNS（DoH&#x2F;DoT）。但它成本极低、一次配置全屋生效，是隐私防护里性价比很高的一层。</p>
+</blockquote>
+<blockquote>
+<p>📦 本文配套的成品配置文件见文末「下载」一节。</p>
+</blockquote>
+<hr>
+<h2 id="一、先搞懂原理：为什么改-DNS-就能拦隐私上传"><a href="#一、先搞懂原理：为什么改-DNS-就能拦隐私上传" class="headerlink" title="一、先搞懂原理：为什么改 DNS 就能拦隐私上传"></a>一、先搞懂原理：为什么改 DNS 就能拦隐私上传</h2><p>手机 App 想把数据传给服务器，第一步必须先把「域名」翻译成「IP 地址」——这一步叫 <strong>DNS 解析</strong>。例如 App 要连 <code>adsdk.vivo.com.cn</code>，它得先问 DNS：「这个域名对应哪个 IP？」</p>
+<p>dnsmasq 就是你路由器内置的「 DNS 翻译官」：家里所有设备的 DNS 查询默认都发给它，它再去上级 DNS 问答案。</p>
+<p><strong>拦截的关键</strong>：我们可以告诉 dnsmasq——「凡是这些域名，直接返回一个空地址」。于是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">手机 App 请求解析 adsdk.vivo.com.cn</span><br><span class="line">        ↓</span><br><span class="line">路由器 dnsmasq 查屏蔽清单：命中！</span><br><span class="line">        ↓</span><br><span class="line">返回 0.0.0.0（IPv4）/ ::（IPv6）</span><br><span class="line">        ↓</span><br><span class="line">App 拿不到真实 IP，连接失败 → 隐私数据发不出去</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/16/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6dnsmasq%E9%9A%90%E7%A7%81%E6%8B%A6%E6%88%AA-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/01-%E6%8B%A6%E6%88%AA%E5%8E%9F%E7%90%86%E5%9B%BE.png" class="" title="dnsmasq 隐私拦截工作原理">
+
+<p><strong>为什么这招好使</strong>：</p>
+<ol>
+<li><strong>全屋生效</strong>：不管手机、平板、电视还是智能家居，只要 DNS 走路由器，就都被拦；</li>
+<li><strong>不碰设备</strong>：不用 root、不用装 App、不用逐台设置；</li>
+<li><strong>返回空地址而非报错</strong>：<code>0.0.0.0</code> 让连接直接失败，没有跳转页面、不占用本机端口，比指向 <code>127.0.0.1</code> 更干净；</li>
+<li><strong>后缀匹配</strong>：dnsmasq 的规则 <code>address=/example.com/</code> 会同时覆盖 <code>example.com</code> 和 <code>www.example.com</code>，不用逐条加子域名。</li>
+</ol>
+<blockquote>
+<p>一个必须理解的匹配规则：dnsmasq 的 <code>address=/域名/</code> 是<strong>后缀匹配</strong>。<code>address=/360.cn/</code> 会命中 <code>360.cn</code>、<code>www.360.cn</code>、<code>a.b.360.cn</code>。这也是屏蔽清单能用一个域名覆盖一大片子域名的原因。</p>
+</blockquote>
+<hr>
+<h2 id="二、配置文件放哪里：梅林的「官方注入点」"><a href="#二、配置文件放哪里：梅林的「官方注入点」" class="headerlink" title="二、配置文件放哪里：梅林的「官方注入点」"></a>二、配置文件放哪里：梅林的「官方注入点」</h2><p>这是整个方法最关键的一个知识点，也是新手最容易做错的地方。</p>
+<p>梅林固件启动 dnsmasq 时，会<strong>自动读取</strong> <code>/jffs/configs/dnsmasq.conf.add</code>，把它追加到运行时生成的 <code>/etc/dnsmasq.conf</code> 里。这是梅林官方支持的自定义配置注入点：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>重启后是否保留</th>
+<th>推荐</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>改 <code>/jffs/configs/dnsmasq.conf.add</code></td>
+<td>✅ 保留（JFFS 分区可持久化）</td>
+<td>✅ 正确</td>
+</tr>
+<tr>
+<td>直接改 <code>/etc/dnsmasq.conf</code></td>
+<td>❌ 重启被覆盖</td>
+<td>❌ 别这么做</td>
+</tr>
+</tbody></table>
+<img src="/2026/12/16/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6dnsmasq%E9%9A%90%E7%A7%81%E6%8B%A6%E6%88%AA-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/02-%E9%85%8D%E7%BD%AE%E6%B3%A8%E5%85%A5%E7%82%B9.png" class="" title="配置注入位置对比">
+
+<p>所以我们要做的，就是把屏蔽规则写进 <code>/jffs/configs/dnsmasq.conf.add</code> 这个文件，重启 dnsmasq 让它加载。</p>
+<hr>
+<h2 id="三、部署前：路由器-Web-管理页的四个开关"><a href="#三、部署前：路由器-Web-管理页的四个开关" class="headerlink" title="三、部署前：路由器 Web 管理页的四个开关"></a>三、部署前：路由器 Web 管理页的四个开关</h2><p>改文件之前，先在路由器后台把四个开关设好。<strong>这几步漏了，规则装载了也不会生效。</strong></p>
+<h3 id="3-1-开启-JFFS-与-SSH"><a href="#3-1-开启-JFFS-与-SSH" class="headerlink" title="3.1 开启 JFFS 与 SSH"></a>3.1 开启 JFFS 与 SSH</h3><ol>
+<li>进入 <strong>系统管理 → 系统设置</strong>；</li>
+<li>勾选 <strong>Enable JFFS custom scripts and configs</strong>（启用 JFFS 自定义脚本与配置）——没有它，<code>/jffs/configs/</code> 里的文件不会被读取；</li>
+<li>同页把 <strong>SSH Daemon</strong> 设为启用（用于上传文件、执行命令），账号密码与路由器 Web 登录一致；</li>
+<li>点「应用」，等待生效。</li>
+</ol>
+<h3 id="3-2-关闭-AI-Protection-的-DNS-过滤（最关键）"><a href="#3-2-关闭-AI-Protection-的-DNS-过滤（最关键）" class="headerlink" title="3.2 关闭 AI Protection 的 DNS 过滤（最关键）"></a>3.2 关闭 AI Protection 的 DNS 过滤（最关键）</h3><p>进入 <strong>AI Protection &#x2F; 智能网络卫士 → DNS Filtering</strong>，关闭 <strong>Enable DNS-based Filtering</strong>。</p>
+<blockquote>
+<p>⚠️ 这是<strong>最容易踩的坑</strong>：该功能开启时会接管 DNS 过滤，覆盖你在 dnsmasq 里的自定义配置，导致规则看似装了却不生效。</p>
+</blockquote>
+<h3 id="3-3-让客户端的-DNS-只指向路由器"><a href="#3-3-让客户端的-DNS-只指向路由器" class="headerlink" title="3.3 让客户端的 DNS 只指向路由器"></a>3.3 让客户端的 DNS 只指向路由器</h3><p>进入 <strong>内部网络 (LAN) → DHCP 服务器</strong>：</p>
+<ol>
+<li><strong>DNS Server 1 &#x2F; 2 留空</strong>；若固件强制要填，就填路由器自身的 LAN IP（例如 <code>192.168.50.1</code>）；</li>
+<li>关闭 <strong>Advertise router’s IP in addition to user-specified DNS</strong>（如果之前填过别的 DNS，要清空并关掉）；</li>
+<li>关闭 <strong>Forward local domain queries to upstream DNS</strong>，防止本地域名查询被转发到公网。</li>
+</ol>
+<p>目的只有一个：<strong>客户端拿到的 DNS 服务器必须是路由器本身</strong>，dnsmasq 才有机会拦截。</p>
+<img src="/2026/12/16/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6dnsmasq%E9%9A%90%E7%A7%81%E6%8B%A6%E6%88%AA-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/03-%E9%83%A8%E7%BD%B2%E5%89%8D%E5%BC%80%E5%85%B3.png" class="" title="部署前的四个开关">
+
+<hr>
+<h2 id="四、上传配置文件并生效"><a href="#四、上传配置文件并生效" class="headerlink" title="四、上传配置文件并生效"></a>四、上传配置文件并生效</h2><h3 id="4-1-上传"><a href="#4-1-上传" class="headerlink" title="4.1 上传"></a>4.1 上传</h3><p>用 WinSCP 或 <code>scp</code> 连上路由器（账号密码同 Web 登录），把成品文件 <code>dnsmasq.conf.add</code> 上传到 <code>/jffs/configs/</code>，<strong>文件名必须保持不变</strong>。</p>
+<p>命令行方式示例：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">scp dnsmasq.conf.add root@192.168.50.1:/jffs/configs/</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-设置权限并重启-dnsmasq"><a href="#4-2-设置权限并重启-dnsmasq" class="headerlink" title="4.2 设置权限并重启 dnsmasq"></a>4.2 设置权限并重启 dnsmasq</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">chmod</span> 644 /jffs/configs/dnsmasq.conf.add</span><br><span class="line"><span class="built_in">wc</span> -l /jffs/configs/dnsmasq.conf.add     <span class="comment"># 应约 1753 行</span></span><br><span class="line">service restart_dnsmasq                   <span class="comment"># 重启 dnsmasq 让配置生效</span></span><br><span class="line"><span class="comment"># 个别固件若未生效，再执行 reboot</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="五、怎么确认真的拦住了（验证方法）"><a href="#五、怎么确认真的拦住了（验证方法）" class="headerlink" title="五、怎么确认真的拦住了（验证方法）"></a>五、怎么确认真的拦住了（验证方法）</h2><p>配置完不要凭感觉，用下面几条命令确认。<strong>「文件传上去了」不等于「规则生效了」。</strong></p>
+<p>在路由器 SSH 里：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1) 确认规则已加载进运行时配置，数量应 &gt;= 1731</span></span><br><span class="line">grep -c <span class="string">&#x27;^address=&#x27;</span> /etc/dnsmasq.conf</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2) 解析一个已知被屏蔽的域名，期望返回 0.0.0.0</span></span><br><span class="line">nslookup adsdk.vivo.com.cn 127.0.0.1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3) 再测一个（隐私追踪类），期望同样返回 0.0.0.0</span></span><br><span class="line">nslookup h4g3z1-native-apple.web.app 127.0.0.1</span><br></pre></td></tr></table></figure>
+
+<p>在客户端（把 IP 换成你的路由器 LAN IP）：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">nslookup adsdk.vivo.com.cn 192.168.50.1</span><br></pre></td></tr></table></figure>
+
+<img src="/2026/12/16/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6dnsmasq%E9%9A%90%E7%A7%81%E6%8B%A6%E6%88%AA-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/04-%E9%AA%8C%E8%AF%81%E6%B5%81%E7%A8%8B.png" class="" title="验证流程">
+
+<p>只要 <code>grep</code> 数量对得上、<code>nslookup</code> 返回 <code>0.0.0.0</code>，就说明拦截已经在工作。手机 App 再尝试连这些域名时会直接失败。</p>
+<hr>
+<h2 id="六、放行、回滚与日常维护"><a href="#六、放行、回滚与日常维护" class="headerlink" title="六、放行、回滚与日常维护"></a>六、放行、回滚与日常维护</h2><h3 id="6-1-误伤了某个功能，想放行单个域名"><a href="#6-1-误伤了某个功能，想放行单个域名" class="headerlink" title="6.1 误伤了某个功能，想放行单个域名"></a>6.1 误伤了某个功能，想放行单个域名</h3><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vi /jffs/configs/dnsmasq.conf.add</span><br></pre></td></tr></table></figure>
+
+<p>在对应规则行首加 <code>#</code> 注释掉，保存后执行 <code>service restart_dnsmasq</code>。</p>
+<h3 id="6-2-全部撤销"><a href="#6-2-全部撤销" class="headerlink" title="6.2 全部撤销"></a>6.2 全部撤销</h3><p>删除 <code>/jffs/configs/dnsmasq.conf.add</code>，再执行 <code>service restart_dnsmasq</code>；如需要可重新开启 DNS Filtering。</p>
+<h3 id="6-3-固件升级后"><a href="#6-3-固件升级后" class="headerlink" title="6.3 固件升级后"></a>6.3 固件升级后</h3><p>JFFS 里的文件一般会保留，但<strong>务必重新执行第五节的验证命令</strong>，确认规则仍被加载。</p>
+<h3 id="6-4-更新屏蔽清单"><a href="#6-4-更新屏蔽清单" class="headerlink" title="6.4 更新屏蔽清单"></a>6.4 更新屏蔽清单</h3><p>清单会持续更新。更新时只替换文件里 <code># ---- 屏蔽规则 BEGIN/END ----</code> 之间的内容，保留头部说明即可。</p>
+<hr>
+<h2 id="七、三个必须知道的注意事项"><a href="#七、三个必须知道的注意事项" class="headerlink" title="七、三个必须知道的注意事项"></a>七、三个必须知道的注意事项</h2><ol>
+<li><p><strong>AB 级清单可能误伤</strong>：AB 级 &#x3D; A 级（纯隐私追踪）+ B 级（可能影响部分功能）。少数 App 的推送、统计或广告位可能受影响，误伤时按 6.1 放行对应域名即可。</p>
+</li>
+<li><p><strong>客户端加密 DNS 会绕过拦截</strong>：如果浏览器或手机开了「安全 DNS &#x2F; DoH &#x2F; DoT」、Android&#x2F;iOS 的「私人 DNS」，DNS 查询会绕过路由器直连公网，屏蔽就失效了。需要在客户端关闭这些选项。</p>
+</li>
+<li><p><strong>不要在 DHCP 里下发公共 DNS</strong>：不要填 <code>223.5.5.5</code>、<code>119.29.29.29</code> 之类。部分客户端会并发查询多个 DNS 并采用最快响应，从而绕过你的屏蔽清单——这正是第三节强调「DNS Server 留空」的原因。</p>
+</li>
+</ol>
+<hr>
+<h2 id="八、常见问题速查"><a href="#八、常见问题速查" class="headerlink" title="八、常见问题速查"></a>八、常见问题速查</h2><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因 &#x2F; 处理</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>规则传了但没效果</td>
+<td>没关 AI Protection 的 DNS Filtering；或客户端 DNS 没指向路由器</td>
+</tr>
+<tr>
+<td><code>grep -c &#39;^address=&#39;</code> 返回 0</td>
+<td>文件路径或文件名不对；JFFS 没启用；没重启 dnsmasq</td>
+</tr>
+<tr>
+<td><code>nslookup</code> 返回真实 IP</td>
+<td>该域名不在清单里；或客户端&#x2F;路由器开了加密 DNS</td>
+</tr>
+<tr>
+<td>某 App 推送收不到</td>
+<td>AB 级清单误伤；按 6.1 注释对应规则放行</td>
+</tr>
+<tr>
+<td>重启后规则丢失</td>
+<td>直接改了 <code>/etc/dnsmasq.conf</code>（会被覆盖）；应改 <code>/jffs/configs/dnsmasq.conf.add</code></td>
+</tr>
+<tr>
+<td>手机开了私人 DNS 后拦截失效</td>
+<td>正常，加密 DNS 绕过路由器；在手机网络设置里关闭私人 DNS</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="九、清单的来源与适配说明"><a href="#九、清单的来源与适配说明" class="headerlink" title="九、清单的来源与适配说明"></a>九、清单的来源与适配说明</h2><p>这份成品文件整理自两个来源：</p>
+<ul>
+<li><strong>屏蔽规则</strong>：不翻车（bufanche.com）手机隐私上传屏蔽清单 <strong>AB 级</strong>，原始 1731 条（清单日期 2026-11-26）。已校验：无重复行、无畸形行，全部是标准空目标 <code>address=/域名/</code> 格式。其中包含 HaGeZi native tracker 条目（GPL-3.0）。</li>
+<li><strong>部署方法</strong>：Jalena Blog《自定义梅林固件 Dnsmasq》（2018-02-25），采用其 <code>/jffs/configs/dnsmasq.conf.add</code> 注入方式和固件设置步骤。</li>
+</ul>
+<p><strong>相对原教程做了两处适配</strong>：</p>
+<ol>
+<li>教程示例 <code>address=/.360.cn/127.0.0.1</code> 改为清单原生的 <code>address=/域名/</code>（返回空地址），比指向 <code>127.0.0.1</code> 更彻底，也不占用本机端口；</li>
+<li>未纳入教程示例里的 <code>dhcp-option=lan,6,10.0.0.1,223.5.5.5</code>——下发公共 DNS 会让部分客户端绕过路由器，与我们的拦截目标相悖。</li>
+</ol>
+<hr>
+<h2 id="十、下载"><a href="#十、下载" class="headerlink" title="十、下载"></a>十、下载</h2><blockquote>
+<p>⬇️ <strong>成品配置文件（1731 条规则，含注释头）</strong>：<a href="/downloads/dnsmasq.conf.add">dnsmasq.conf.add</a></p>
+</blockquote>
+<p>下载后按第四节上传到路由器 <code>/jffs/configs/</code>，再按第五节验证即可。</p>
+<blockquote>
+<p>📖 规则来源（隐私上传屏蔽清单）：<a target="_blank" rel="noopener" href="https://bufanche.com/downloads/privacy-blocklist/dnsmasq-AB.conf">https://bufanche.com/downloads/privacy-blocklist/dnsmasq-AB.conf</a><br>📖 部署方法参考：<a target="_blank" rel="noopener" href="https://jalena.bcsytv.com/archives/1974">https://jalena.bcsytv.com/archives/1974</a></p>
+</blockquote>
+<hr>
+<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>用 dnsmasq 拦截手机隐私上传，核心就三步：</p>
+<ol>
+<li><strong>懂原理</strong>：App 上传前先做 DNS 解析，让 dnsmasq 对隐私域名返回 <code>0.0.0.0</code>，连接自然失败；</li>
+<li><strong>配对地方</strong>：规则写进 <code>/jffs/configs/dnsmasq.conf.add</code>（不是 <code>/etc/dnsmasq.conf</code>），并关掉 AI Protection 的 DNS Filtering、让客户端 DNS 只指向路由器；</li>
+<li><strong>验效果</strong>：用 <code>grep -c &#39;^address=&#39;</code> 和 <code>nslookup</code> 确认规则真的加载并生效。</li>
+</ol>
+<p>一次配置，全屋设备的隐私防护就位。唯一要记得的是：客户端别开加密 DNS，否则会绕过这道防线。</p>
+
+        </div>
+
+        
+            <section class="post-copyright">
+                
+                    <p class="copyright-item">
+                        <span>Author:</span>
+                        <span>CKevens</span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>Permalink:</span>
+                        <span><a href="https://ckevens.github.io/2026/12/16/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6dnsmasq%E9%9A%90%E7%A7%81%E6%8B%A6%E6%88%AA-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/">https://ckevens.github.io/2026/12/16/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6dnsmasq%E9%9A%90%E7%A7%81%E6%8B%A6%E6%88%AA-%E6%90%AD%E5%BB%BA%E6%95%99%E7%A8%8B/</a></span>
+                    </p>
+                
+                
+                    <p class="copyright-item">
+                        <span>License:</span>
+                        <span>Copyright (c) 2025 <a target="_blank" rel="noopener" href="http://creativecommons.org/licenses/by-nc/4.0/">CC-BY-NC-4.0</a> LICENSE</span>
+                    </p>
+                
+                
+                     <p class="copyright-item">
+                         <span>Slogan:</span>
+                         <span>Do you believe in <strong>DESTINY</strong>?</span>
+                     </p>
+                
+
+            </section>
+        
+        <section class="post-tags">
+            <div>
+                <span>Tag(s):</span>
+                <span class="tag">
+                    
+                    
+                        <a href="/tags/%E5%B0%8F%E7%99%BD%E6%95%99%E7%A8%8B/"># 小白教程</a>
+                    
+                        <a href="/tags/%E8%B7%AF%E7%94%B1%E5%99%A8/"># 路由器</a>
+                    
+                        <a href="/tags/%E6%A2%85%E6%9E%97%E5%9B%BA%E4%BB%B6/"># 梅林固件</a>
+                    
+                        <a href="/tags/dnsmasq/"># dnsmasq</a>
+                    
+                        <a href="/tags/DNS/"># DNS</a>
+                    
+                        <a href="/tags/%E9%9A%90%E7%A7%81%E4%BF%9D%E6%8A%A4/"># 隐私保护</a>
+                    
+                        
+                </span>
+            </div>
+            <div>
+                <a href="javascript:window.history.back();">back</a>
+                <span>· </span>
+                <a href="/">home</a>
+            </div>
+        </section>
+        <section class="post-nav">
+            
+            
+            <a class="next" rel="next" href="/2026/12/14/NewsNow-%E8%87%AA%E5%AE%9A%E4%B9%89%E6%94%B9%E9%80%A0%E5%AE%8C%E5%85%A8%E6%8C%87%E5%8D%97/">NewsNow 自定义改造完全指南：换源、改栏目、修失效源，把热榜站改成你想要的样子</a>
+            
+        </section>
+
+
+    </article>
+</div>
+
+            </div>
+            <footer id="footer" class="footer">
+    <div class="copyright">
+        <span>Powered By <a href="https://github.com/CKevens/CKevens.github.io" target="_blank" rel="noopener">CKevens</a> © 2026&nbsp;&nbsp;&nbsp;This site is set up on GitHub with Hexo.</span>
+    </div>
+</footer>
+
+    </div>
+</body>
+
+</html>
